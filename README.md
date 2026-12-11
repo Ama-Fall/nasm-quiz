@@ -2,7 +2,7 @@
 
 A personal study quiz website: original practice questions, tappable
 terminology, XP, levels, answer and daily streaks, a missed-question
-list, and a backup code. Plain HTML, CSS, and JavaScript with no
+list, a cosmetics shop with a character to dress, and a backup code. Plain HTML, CSS, and JavaScript with no
 dependencies, no external fonts, and no build step.
 
 The chapters included are read from `data.js` at runtime, so the home
@@ -53,6 +53,14 @@ touching the data.
   the results retry stay in that run's set, and recent runs on the
   Progress tab name their set. Runs finished before the sets existed
   show without one instead of guessing.
+- The shop holds 45 cosmetic items at fixed prices: training tops,
+  bottoms, shoes, hats and caps, glasses, bags, backgrounds, answer
+  effects, and dark themes, with free defaults in every slot. Coins come
+  only from exchanging spendable XP at 5 XP = 1 coin. Level always runs
+  on lifetime XP, so exchanging and spending never lower it. No real
+  money and nothing random. The athlete is an inline SVG with adult
+  proportions, drawn from each item's own style and colours, and shows
+  on the home screen, in the shop, and on the Progress tab.
 - The look is its own night-training identity: a midnight indigo base with
   deep blue and violet undertones, lifted by bright cyan, violet, coral,
   and mint accents that each have a job (cyan for Original and main
@@ -70,8 +78,11 @@ Progress is stored in the browser under the localStorage key
 `nasm-quiz-save-v1`: lifetime XP, current and best answer streaks, daily
 streak and last play date, totals, the picked question set
 (`questionSet`, `"original"` or `"expanded"`), missed question IDs, and
-recent runs, each new run carrying the set it used. A save from before
-the sets existed loads unchanged on the Original set. It never leaves the
+recent runs, each new run carrying the set it used, plus spendable XP,
+coins, owned items, and what is equipped. A save from before the sets
+existed loads unchanged on the Original set. A save or backup from
+before the shop keeps every number, with spendable XP starting equal to
+the lifetime XP already earned, 0 coins, and the free defaults. It never leaves the
 device. Clearing Safari website data erases it, so keep the backup code
 from the Progress tab somewhere safe. That code also moves progress to
 another device, question set included, and an older code without a set
