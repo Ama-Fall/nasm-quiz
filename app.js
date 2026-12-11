@@ -753,6 +753,86 @@
     nebula:     { count: 18, label: 'a swirling nebula with stars' }
   };
 
+  /* ================= character appearance =================
+     Free for everyone, never a shop item and never priced in coins:
+     traits a person picks for themselves (skin tone, hair, body, build,
+     height, facial hair), with no race or gender button and no trait
+     locked to any other, except that facial hair is hidden under a
+     hijab. The defaults are the athlete exactly as first drawn, so a
+     save or backup from before customization existed renders the
+     identical figure, byte for byte (test-customization.js pins this
+     against renders captured before the feature was added). */
+  var SKIN_TONES = [
+    { id:'tone-1', name:'Skin tone 1', base:'#f3d7c3', light:'#f9e6d6', hi:'#fdf0e4', shade:'#dfb79e', deep:'#c29274', line:'#a97857', lip:'#b97868', lipLine:'#8c5044', lipHi:'#d29a8a' },
+    { id:'tone-2', name:'Skin tone 2', base:'#e9c2a3', light:'#f2d4ba', hi:'#f8e2cc', shade:'#d2a37f', deep:'#b47f5a', line:'#966647', lip:'#ac6c5c', lipLine:'#7d463a', lipHi:'#c68a76' },
+    { id:'tone-3', name:'Skin tone 3', base:'#d9a87e', light:'#e6bc95', hi:'#eecaa6', shade:'#bf8a5e', deep:'#9d6b43', line:'#805433', lip:'#9f6050', lipLine:'#713c30', lipHi:'#b97f6a' },
+    { id:'tone-4', name:'Skin tone 4', base:'#c08457', light:'#cf9a6c', hi:'#d9ab7e', shade:'#a36b42', deep:'#815231', line:'#6a4126', lip:'#8f5142', lipLine:'#633229', lipHi:'#a8705c' },
+    { id:'tone-5', name:'Skin tone 5', base:'#a06a42', light:'#b07c50', hi:'#bc8b5e', shade:'#835433', deep:'#674023', line:'#54311a', lip:'#7d4436', lipLine:'#552a20', lipHi:'#965f4c' },
+    { id:'tone-6', name:'Skin tone 6', base:'#7f5436', light:'#906442', hi:'#9d7350', shade:'#674228', deep:'#50311b', line:'#402613', lip:'#6b3a2e', lipLine:'#47241a', lipHi:'#845040' },
+    /* Tone 7 is the original athlete, every hex as first drawn. */
+    { id:'tone-7', name:'Skin tone 7', base:'#6a4630', light:'#7d563c', hi:'#8a6447', shade:'#553623', deep:'#412818', line:'#38220f', lip:'#5a3428', lipLine:'#33190e', lipHi:'#7a4a38' },
+    { id:'tone-8', name:'Skin tone 8', base:'#50321f', light:'#5f3e27', hi:'#6c4830', shade:'#3d2514', deep:'#291709', line:'#1f1107', lip:'#4a2a20', lipLine:'#2b160f', lipHi:'#654032' }
+  ];
+  /* One colour list serves hair and hijab, so a hijab can be navy or
+     cream and hair can be violet, without a second picker. */
+  var HAIR_COLORS = [
+    { id:'black', name:'Black', main:'#17120e', hi:'#332920', line:'#2b2119', brow:'#1a130d', beard:'#1c130c' },
+    { id:'dark-brown', name:'Dark brown', main:'#2e1c11', hi:'#4a2f1c', line:'#3d2716', brow:'#24150c', beard:'#24150c' },
+    { id:'brown', name:'Brown', main:'#5a3a20', hi:'#7d5732', line:'#6d4828', brow:'#3a2412', beard:'#3a2412' },
+    { id:'auburn', name:'Auburn', main:'#7a3320', hi:'#a0512f', line:'#8f4227', brow:'#4c2013', beard:'#4c2013' },
+    { id:'blond', name:'Blond', main:'#c9a35c', hi:'#e6c87e', line:'#b08c46', brow:'#6e5526', beard:'#8a6c34' },
+    { id:'grey', name:'Grey', main:'#8d94a3', hi:'#b9c0cd', line:'#737b8c', brow:'#565d6c', beard:'#6b7282' },
+    { id:'cream', name:'Cream', main:'#e8ddc9', hi:'#f7f0e0', line:'#cbbc9e', brow:'#6e6250', beard:'#b3a284' },
+    { id:'navy', name:'Navy', main:'#1d2c5c', hi:'#2f4486', line:'#263a75', brow:'#141f40', beard:'#141f40' },
+    { id:'violet', name:'Violet', main:'#5d42ad', hi:'#7d62c9', line:'#4c3494', brow:'#2c1d5c', beard:'#2c1d5c' },
+    { id:'teal', name:'Teal', main:'#14707e', hi:'#1f97a6', line:'#11606d', brow:'#0c4049', beard:'#0c4049' },
+    { id:'coral', name:'Coral', main:'#c95a45', hi:'#e8826c', line:'#b04a37', brow:'#6e2d20', beard:'#6e2d20' }
+  ];
+  var APPEARANCE_OPTIONS = {
+    skin: SKIN_TONES,
+    hairStyle: [
+      { id:'short', name:'Short' }, { id:'fade', name:'Fade' },
+      { id:'curly', name:'Curly' }, { id:'long', name:'Long' },
+      { id:'braids', name:'Braids' }, { id:'bald', name:'Bald' },
+      { id:'hijab', name:'Hijab' }
+    ],
+    hairColor: HAIR_COLORS,
+    body: [
+      { id:'masculine', name:'Masculine' }, { id:'neutral', name:'Neutral' },
+      { id:'feminine', name:'Feminine' }
+    ],
+    build: [
+      { id:'lean', name:'Lean' }, { id:'athletic', name:'Athletic' },
+      { id:'fuller', name:'Fuller' }
+    ],
+    height: [
+      { id:'shorter', name:'Shorter' }, { id:'average', name:'Average' },
+      { id:'taller', name:'Taller' }
+    ]
+  };
+  var DEFAULT_APPEARANCE = {
+    skin: 'tone-7', hairStyle: 'short', hairColor: 'black',
+    body: 'masculine', build: 'lean', height: 'average', facialHair: true
+  };
+  /* Field by field, so one damaged or unknown value falls back on its
+     own and the rest of a person's choices survive. A save with no
+     appearance at all gets the original athlete. */
+  function sanitizeAppearance(raw) {
+    var out = Object.assign({}, DEFAULT_APPEARANCE);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(APPEARANCE_OPTIONS).forEach(function (field) {
+      var known = APPEARANCE_OPTIONS[field].some(function (o) { return o.id === raw[field]; });
+      if (known) out[field] = raw[field];
+    });
+    if (typeof raw.facialHair === 'boolean') out.facialHair = raw.facialHair;
+    return out;
+  }
+  function appearanceOption(field, id) {
+    var list = APPEARANCE_OPTIONS[field] || [];
+    return list.filter(function (o) { return o.id === id; })[0] ||
+      list.filter(function (o) { return o.id === DEFAULT_APPEARANCE[field]; })[0];
+  }
+
   /* ================= save shape ================= */
   function defaultSave() {
     return {
@@ -768,6 +848,7 @@
       coins: 0,
       ownedItems: freeItemIds(),
       equipped: Object.assign({}, DEFAULT_EQUIPPED),
+      appearance: Object.assign({}, DEFAULT_APPEARANCE),   // free traits, see above
       powerUps: sanitizePowerUps(null, false),   // consumable counts, starter set included
       activeEffects: defaultActiveEffects()      // armed boosts, so they survive a reload
     };
@@ -861,6 +942,11 @@
        ride along too, capped at one activation each. */
     s.powerUps = sanitizePowerUps(raw.powerUps, 'powerUps' in raw);
     s.activeEffects = sanitizeActiveEffects(raw.activeEffects);
+    /* Appearance. No field means a save or backup from before
+       customization: the original athlete, with every number intact.
+       It rides in backup codes like everything else, because both
+       directions pass through here. */
+    s.appearance = sanitizeAppearance(raw.appearance);
     Object.keys(raw).forEach(function (k) {
       if (!(k in s) && k !== '__proto__' && k !== 'constructor' && k !== 'prototype' &&
           typeof raw[k] !== 'function' && raw[k] !== undefined) {
@@ -1205,9 +1291,175 @@
      body, so every combination fits. Pure string building, so Node tests
      can render every item. */
 
-  var SKIN = { base:'#6a4630', light:'#7d563c', hi:'#8a6447', shade:'#553623', deep:'#412818', line:'#38220f' };
+  var SKIN = SKIN_TONES[6];   // set per render in characterSVG; tone 7 as first drawn
 
   var svgUid = 0;
+
+  /* ---------- body, build, and height: one warp for every layer ----------
+     Clothes fit every body because nothing is redrawn per body. The
+     figure is built once, exactly as it always was, then the same
+     coordinate warp is applied to the body and to every garment, bag,
+     shoe, and accessory worn on it, clip paths included, so a seam, a
+     print, or a strap cannot drift away from the body under it.
+     Backgrounds, effects, frames, and things standing on the floor
+     (a duffel, a bottle) are never warped.
+
+     Width is a scale about the centre line that varies smoothly with
+     height on the figure: shoulders, chest, waist, hem, hips, thighs,
+     knees, calves. That is what lets a feminine body have narrower
+     shoulders and wider hips in the same loose tee, which no single
+     scale could do, and the tee drapes over the hips because the hem
+     landmark widens with them. Height moves landmarks instead of
+     squashing the person: the head and the shoes keep their size and
+     the torso and legs take the change, feet planted on the same
+     shadow. Taller gains less than shorter loses, on purpose: the
+     portrait has little headroom above a pom beanie, and clipping a
+     hat someone bought would be worse than a modest gain.
+
+     The default body, build, and height skip the warp entirely, which
+     is half of why an old save renders byte for byte as before.
+     Mirrored limbs (translate(320 0) scale(-1 1)) need no special
+     case: the warp is symmetric about x=160, so warping a limb in its
+     local coordinates and then mirroring it lands in the same place.
+     The two small rotate() transforms in the worn art (a shoe, an
+     armband) keep their original centres, a pixel or two off at most. */
+  var SHAPE_Y = [0, 100, 118, 150, 195, 230, 255, 300, 380, 460, 540];
+  var BODY_WIDTH = {
+    masculine: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    neutral:   [1, 1, .96, .97, .96, .99, 1.02, 1.02, 1.01, 1.01, 1.01],
+    feminine:  [1, 1, .90, .95, .905, .97, 1.06, 1.05, 1.02, 1.01, 1.01]
+  };
+  var BUILD_WIDTH = {
+    lean:     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    athletic: [1, 1, 1.08, 1.06, 1.02, 1.01, 1.02, 1.06, 1.02, 1.03, 1.01],
+    fuller:   [1, 1.02, 1.07, 1.10, 1.14, 1.13, 1.12, 1.10, 1.06, 1.05, 1.03]
+  };
+  /* Downward shift of the head, in portrait pixels. */
+  var HEIGHT_SHIFT = { shorter: 38, average: 0, taller: -11 };
+  function shapeFor(appearance) {
+    if (appearance.body === 'masculine' && appearance.build === 'lean' &&
+        appearance.height === 'average') return null;   // as drawn
+    var body = BODY_WIDTH[appearance.body], build = BUILD_WIDTH[appearance.build];
+    return {
+      width: SHAPE_Y.map(function (_, i) { return body[i] * build[i]; }),
+      shift: HEIGHT_SHIFT[appearance.height] || 0
+    };
+  }
+  function widthAt(shape, y) {
+    if (y <= SHAPE_Y[0]) return shape.width[0];
+    for (var i = 1; i < SHAPE_Y.length; i++) {
+      if (y <= SHAPE_Y[i]) {
+        var t = (y - SHAPE_Y[i - 1]) / (SHAPE_Y[i] - SHAPE_Y[i - 1]);
+        t = t * t * (3 - 2 * t);   // smoothstep: no kink at a landmark
+        return shape.width[i - 1] + (shape.width[i] - shape.width[i - 1]) * t;
+      }
+    }
+    return shape.width[shape.width.length - 1];
+  }
+  /* Head rigid above the chin (100), shoes rigid from the ankle (480),
+     the torso takes 30% of the change and the legs 70%. */
+  function heightShiftAt(shift, y) {
+    if (!shift || y <= 100) return shift || 0;
+    if (y >= 480) return 0;
+    if (y <= 250) return shift * (1 - .3 * (y - 100) / 150);
+    return shift * .7 * (480 - y) / 230;
+  }
+  function warpPoint(shape, x, y) {
+    return [160 + (x - 160) * widthAt(shape, y), y + heightShiftAt(shape.shift, y)];
+  }
+  function warpNum(n) { return Math.round(n * 100) / 100; }
+  /* Every path command the art uses, plus the rest of the standard set
+     so a future garment cannot silently break: absolute and relative,
+     implicit repeats, H and V (which become L, because a vertical seam
+     leans correctly when the width changes under it), arcs, and close. */
+  function warpPath(d, shape) {
+    var tokens = d.match(/[A-Za-z]|-?\d*\.?\d+(?:e-?\d+)?/g) || [];
+    var sizes = { M:2, L:2, T:2, H:1, V:1, C:6, S:4, Q:4, A:7, Z:0 };
+    var out = '', i = 0, cmd = '', cur = [0, 0], start = [0, 0];
+    function pt(x, y, rel, from) {
+      var ax = rel ? from[0] + x : x, ay = rel ? from[1] + y : y;
+      var w = warpPoint(shape, ax, ay);
+      return { abs: [ax, ay], text: warpNum(w[0]) + ' ' + warpNum(w[1]) };
+    }
+    while (i < tokens.length) {
+      if (/[A-Za-z]/.test(tokens[i])) { cmd = tokens[i++]; }
+      else if (!cmd || cmd.toUpperCase() === 'Z') break;
+      else if (cmd === 'M') cmd = 'L';
+      else if (cmd === 'm') cmd = 'l';
+      var upper = cmd.toUpperCase(), rel = cmd !== upper, n = sizes[upper];
+      if (n === undefined) break;   // unknown command: stop rather than garble
+      if (upper === 'Z') { out += 'Z'; cur = start.slice(); continue; }
+      var a = tokens.slice(i, i + n).map(Number); i += n;
+      if (a.length < n || a.some(function (v) { return !isFinite(v); })) break;
+      var from = cur.slice(), p, j;
+      if (upper === 'H' || upper === 'V') {
+        p = upper === 'H' ? pt(rel ? a[0] : a[0], rel ? 0 : cur[1], rel, from)
+                          : pt(rel ? 0 : cur[0], a[0], rel, from);
+        out += 'L' + p.text; cur = p.abs;
+      } else if (upper === 'A') {
+        p = pt(a[5], a[6], rel, from);
+        out += 'A' + warpNum(a[0] * widthAt(shape, p.abs[1])) + ' ' + a[1] + ' ' +
+          a[2] + ' ' + a[3] + ' ' + a[4] + ' ' + p.text;
+        cur = p.abs;
+      } else {
+        out += upper;
+        for (j = 0; j < n; j += 2) {
+          p = pt(a[j], a[j + 1], rel, from);
+          out += (j ? ' ' : '') + p.text;
+          cur = p.abs;
+        }
+        if (upper === 'M') start = cur.slice();
+      }
+      out += ' ';
+    }
+    return out.trim();
+  }
+  function warpSVG(svg, shape) {
+    if (!shape || !svg) return svg;
+    return svg.replace(/<(path|circle|ellipse|rect|line|polygon)([^>]*)>/g,
+      function (whole, tag, attrs) {
+        function get(name, fallback) {
+          var m = attrs.match(new RegExp(' ' + name + '="(-?[\\d.]+)"'));
+          return m ? Number(m[1]) : fallback;
+        }
+        function set(name, value) {
+          var re = new RegExp(' ' + name + '="-?[\\d.]+"');
+          attrs = re.test(attrs) ? attrs.replace(re, ' ' + name + '="' + warpNum(value) + '"')
+                                 : attrs + ' ' + name + '="' + warpNum(value) + '"';
+        }
+        if (tag === 'path') {
+          attrs = attrs.replace(/ d="([^"]*)"/, function (_, d) {
+            return ' d="' + warpPath(d, shape) + '"';
+          });
+        } else if (tag === 'circle' || tag === 'ellipse') {
+          var cx = get('cx', 0), cy = get('cy', 0), w = warpPoint(shape, cx, cy);
+          set('cx', w[0]); set('cy', w[1]);
+          if (tag === 'circle') set('r', get('r', 0) * (1 + widthAt(shape, cy)) / 2);
+          else set('rx', get('rx', 0) * widthAt(shape, cy));
+        } else if (tag === 'rect') {
+          var x = get('x', 0), y = get('y', 0);
+          var a = warpPoint(shape, x, y);
+          var b = warpPoint(shape, x + get('width', 0), y + get('height', 0));
+          set('x', Math.min(a[0], b[0])); set('y', Math.min(a[1], b[1]));
+          set('width', Math.abs(b[0] - a[0])); set('height', Math.abs(b[1] - a[1]));
+        } else if (tag === 'line') {
+          [['x1', 'y1'], ['x2', 'y2']].forEach(function (pair) {
+            var q = warpPoint(shape, get(pair[0], 0), get(pair[1], 0));
+            set(pair[0], q[0]); set(pair[1], q[1]);
+          });
+        } else if (tag === 'polygon') {
+          attrs = attrs.replace(/ points="([^"]*)"/, function (_, points) {
+            var nums = points.match(/-?\d*\.?\d+/g) || [], done = [];
+            for (var j = 0; j + 1 < nums.length; j += 2) {
+              var q = warpPoint(shape, Number(nums[j]), Number(nums[j + 1]));
+              done.push(warpNum(q[0]) + ',' + warpNum(q[1]));
+            }
+            return ' points="' + done.join(' ') + '"';
+          });
+        }
+        return '<' + tag + attrs + '>';
+      });
+  }
 
   /* ---------- expanded catalog art ----------
      Prints are drawn inside a clip of the garment itself, so a pattern
@@ -2286,29 +2538,141 @@
       '<path d="M151 84 H162 L161 116 L148 116 C149 105 150 94 151 84 Z" fill="'+SKIN.base+'"/>'+
       '<path d="M149 90 C155 97 165 97 171 90 L172 101 C165 107 155 107 148 101 Z" fill="'+SKIN.deep+'" opacity=".8"/>';
   }
-  function headSVG(){
-    var s='';
+  /* Hair and hijab, in two layers: what falls behind the face and over
+     the shoulders, then what frames the face. The face itself never
+     changes with body or hair: no makeup, no different features, just
+     the same person with the traits they picked. Long hair and braids
+     are side panels with the centre left open, so the collar, a zip,
+     or a hoodie drawstring stays visible instead of a solid slab over
+     the chest. A hijab does cover the neck and shoulders, because
+     that is what it is, and hats and headphones still sit over it. */
+  function hairBackSVG(style, c){
+    if(style==='long'){
+      var panel=function(m){   // m mirrors x about 160
+        var x=function(v){ return m ? 320-v : v; };
+        return '<path d="M'+x(160)+' 27 C'+x(137)+' 27 '+x(127)+' 44 '+x(128)+' 74 '+
+          'C'+x(129)+' 108 '+x(125)+' 148 '+x(118)+' 186 C'+x(126)+' 194 '+x(138)+' 195 '+x(144)+' 188 '+
+          'C'+x(141)+' 150 '+x(142)+' 110 '+x(145)+' 78 C'+x(148)+' 54 '+x(152)+' 38 '+x(160)+' 27 Z" fill="'+c.main+'"/>'+
+          '<g fill="none" stroke="'+c.line+'" stroke-width="2.2" opacity=".85" stroke-linecap="round">'+
+          '<path d="M'+x(134)+' 62 C'+x(133)+' 104 '+x(131)+' 146 '+x(126)+' 184"/>'+
+          '<path d="M'+x(141)+' 56 C'+x(139)+' 100 '+x(138)+' 144 '+x(135)+' 188"/></g>'+
+          '<path d="M'+x(130)+' 50 C'+x(129)+' 92 '+x(127)+' 138 '+x(122)+' 178" fill="none" stroke="'+c.hi+'" stroke-width="3" opacity=".7" stroke-linecap="round"/>';
+      };
+      return panel(false)+panel(true);
+    }
+    if(style==='braids'){
+      var s='';
+      /* Three braids a side: a thick strand, then the woven segments
+         as a dashed lighter pass over the same path. */
+      [[136,119,170],[142,132,184],[148,144,176],[184,201,170],[178,188,184],[172,176,176]]
+      .forEach(function(b){
+        var d='M'+b[0]+' 58 C'+b[0]+' 96 '+b[1]+' 128 '+b[1]+' '+b[2];
+        s += '<path d="'+d+'" fill="none" stroke="'+c.main+'" stroke-width="9" stroke-linecap="round"/>'+
+             '<path d="'+d+'" fill="none" stroke="'+c.hi+'" stroke-width="9" stroke-linecap="butt" stroke-dasharray="3 8" opacity=".5"/>'+
+             '<path d="'+d+'" fill="none" stroke="'+c.line+'" stroke-width="2" stroke-dasharray="2 9" opacity=".8"/>';
+      });
+      return s;
+    }
+    if(style==='hijab'){
+      return '<path d="M160 24 C134 24 124 46 126 78 C127 104 122 132 114 154 '+
+          'C128 174 144 182 160 184 C176 182 192 174 206 154 C198 132 193 104 194 78 '+
+          'C196 46 186 24 160 24 Z" fill="'+c.main+'"/>'+
+        '<path d="M160 24 C140 24 130 40 129 70 C128 104 124 132 118 152 C126 164 136 172 146 177 '+
+          'C136 132 134 66 146 30 C150 26 155 24 160 24 Z" fill="'+c.hi+'" opacity=".55"/>'+
+        '<path d="M194 78 C193 104 198 132 206 154 C198 168 186 178 174 182 '+
+          'C184 136 186 72 178 32 C188 40 195 56 194 78 Z" fill="'+c.line+'" opacity=".6"/>'+
+        '<g fill="none" stroke="'+c.line+'" stroke-width="2.2" opacity=".75" stroke-linecap="round">'+
+        '<path d="M138 118 C136 140 138 158 144 174"/><path d="M182 118 C184 140 182 158 176 174"/>'+
+        '<path d="M160 126 C160 146 160 164 160 180"/></g>';
+    }
+    return '';
+  }
+  function hairFrontSVG(style, c){
+    if(style==='bald'){
+      return '<path d="M142 46 C147 37 155 33 163 33 C154 36 147 41 144 50 Z" fill="'+SKIN.hi+'" opacity=".8"/>';
+    }
+    if(style==='fade'){
+      return '<path d="M135 70 C134 58 136 50 140 44 L146 48 C142 55 141 62 141 70 Z" fill="'+c.main+'" opacity=".42"/>'+
+        '<path d="M185 70 C186 58 184 50 180 44 L174 48 C178 55 179 62 179 70 Z" fill="'+c.main+'" opacity=".42"/>'+
+        '<path d="M136 56 C134 37 145 26 160 26 C175 26 186 37 184 56 '+
+          'C181 47 172 43 160 43 C148 43 139 47 136 56 Z" fill="'+c.main+'"/>'+
+        '<path d="M141 41 C147 32 155 29 163 29 C153 32 146 37 142 45 Z" fill="'+c.hi+'" opacity=".9"/>'+
+        '<g stroke="'+c.line+'" stroke-width="1.3" opacity=".8" fill="none">'+
+        '<path d="M147 35 C153 31 161 30 169 31"/><path d="M144 41 C152 36 164 35 174 37"/></g>';
+    }
+    if(style==='curly'){
+      var s='';
+      [[136,64,8],[138,50,10],[144,37,11],[156,30,12],[169,30,12],[180,38,11],
+       [185,51,10],[185,65,8],[148,45,10],[161,41,11],[173,45,10]].forEach(function(q){
+        s += '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+q[2]+'" fill="'+c.main+'"/>';
+      });
+      s += '<g fill="none" stroke="'+c.hi+'" stroke-width="2.2" opacity=".85" stroke-linecap="round">';
+      [[144,37],[156,30],[169,30],[180,38],[148,45],[173,45],[138,50],[185,51]].forEach(function(q){
+        s += '<path d="M'+(q[0]-5)+' '+(q[1]+2)+' C'+(q[0]-5)+' '+(q[1]-4)+' '+(q[0]+4)+' '+(q[1]-5)+' '+(q[0]+5)+' '+(q[1]+1)+'"/>';
+      });
+      return s+'</g>';
+    }
+    if(style==='long'){
+      return '<path d="M134 68 C131 40 143 26 160 26 C177 26 189 40 186 68 '+
+          'C184 52 176 42 163 39 L160 50 L157 39 C144 42 136 52 134 68 Z" fill="'+c.main+'"/>'+
+        '<g fill="none" stroke="'+c.hi+'" stroke-width="2.4" opacity=".8" stroke-linecap="round">'+
+        '<path d="M157 36 C147 38 140 46 137 58"/><path d="M163 36 C173 38 180 46 183 58"/></g>';
+    }
+    if(style==='braids'){
+      return '<path d="M134 66 C132 40 143 27 160 27 C177 27 188 40 186 66 '+
+          'C183 52 174 45 160 45 C146 45 137 52 134 66 Z" fill="'+c.main+'"/>'+
+        '<g fill="none" stroke="'+c.line+'" stroke-width="2.4" opacity=".9">'+
+        '<path d="M160 28 V45"/><path d="M148 30 C146 36 145 41 145 47"/>'+
+        '<path d="M172 30 C174 36 175 41 175 47"/><path d="M138 38 C137 44 137 50 138 56"/>'+
+        '<path d="M182 38 C183 44 183 50 182 56"/></g>'+
+        '<g fill="none" stroke="'+c.hi+'" stroke-width="2" opacity=".7">'+
+        '<path d="M153 29 C152 35 152 40 152 45"/><path d="M167 29 C168 35 168 40 168 45"/></g>';
+    }
+    if(style==='hijab'){
+      /* The wrap framing the face: brow band, side bands, and the fold
+         under the chin, over the drape drawn behind. */
+      return '<path d="M133 66 C131 38 143 25 160 25 C177 25 189 38 187 66 '+
+          'C184 47 175 37 160 37 C145 37 136 47 133 66 Z" fill="'+c.main+'"/>'+
+        '<path d="M133 60 C131 80 135 96 145 106 L152 100 C144 90 141 76 142 52 Z" fill="'+c.main+'"/>'+
+        '<path d="M187 60 C189 80 185 96 175 106 L168 100 C176 90 179 76 178 52 Z" fill="'+c.main+'"/>'+
+        '<path d="M143 96 C150 108 170 108 177 96 C178 114 170 124 160 124 C150 124 142 114 143 96 Z" fill="'+c.main+'"/>'+
+        '<g fill="none" stroke="'+c.line+'" stroke-width="2.2" opacity=".8" stroke-linecap="round">'+
+        '<path d="M136 58 C140 43 148 36 160 36 C172 36 180 43 184 58"/>'+
+        '<path d="M146 104 C152 114 168 114 174 104"/></g>'+
+        '<path d="M138 44 C144 33 152 28 160 28 C150 31 143 38 140 50 Z" fill="'+c.hi+'" opacity=".7"/>';
+    }
+    /* short cropped hair with a natural hairline, as first drawn */
+    return '<path d="M135 64 C133 42 144 29 160 29 C176 29 187 42 185 64 '+
+         'C184 59 183 55 181 52 C177 47 169 45 160 45 C151 45 143 47 139 52 '+
+         'C137 55 136 59 135 64 Z" fill="'+c.main+'"/>'+
+      '<path d="M140 44 C146 35 154 32 162 32 C152 35 145 40 141 48 Z" fill="'+c.hi+'" opacity=".9"/>'+
+      '<g stroke="'+c.line+'" stroke-width="1.3" opacity=".8" fill="none">'+
+         '<path d="M146 38 C152 34 160 33 168 34"/><path d="M142 44 C150 39 162 38 172 40"/></g>';
+  }
+  function headSVG(appearance){
+    var a = appearance || DEFAULT_APPEARANCE;
+    var hair = appearanceOption('hairColor', a.hairColor);
+    var s = hairBackSVG(a.hairStyle, hair);
     /* neck is drawn before the top, so collars sit over it */
-    /* ears */
-    s += '<ellipse cx="136" cy="72" rx="4.2" ry="7.5" fill="'+SKIN.shade+'"/><ellipse cx="184" cy="72" rx="4.2" ry="7.5" fill="'+SKIN.shade+'"/>'+
-         '<ellipse cx="136" cy="72" rx="2.2" ry="4.5" fill="'+SKIN.deep+'" opacity=".7"/><ellipse cx="184" cy="72" rx="2.2" ry="4.5" fill="'+SKIN.deep+'" opacity=".7"/>';
+    /* ears, covered by a hijab */
+    if(a.hairStyle !== 'hijab'){
+      s += '<ellipse cx="136" cy="72" rx="4.2" ry="7.5" fill="'+SKIN.shade+'"/><ellipse cx="184" cy="72" rx="4.2" ry="7.5" fill="'+SKIN.shade+'"/>'+
+           '<ellipse cx="136" cy="72" rx="2.2" ry="4.5" fill="'+SKIN.deep+'" opacity=".7"/><ellipse cx="184" cy="72" rx="2.2" ry="4.5" fill="'+SKIN.deep+'" opacity=".7"/>';
+    }
     /* face */
     s += '<path d="M160 34 C177 34 185 47 184 63 C183 78 179 90 170 96 C165 99 155 99 150 96 C141 90 137 78 136 63 C135 47 143 34 160 34 Z" fill="'+SKIN.base+'"/>';
     s += '<path d="M160 34 C146 34 138 44 137 60 C136 76 140 90 149 97 C143 78 143 54 150 38 Z" fill="'+SKIN.light+'" opacity=".8"/>';
     s += '<path d="M184 63 C183 78 179 90 170 96 C176 78 177 56 172 40 C180 45 184 53 184 63 Z" fill="'+SKIN.shade+'" opacity=".85"/>';
     /* cheek and brow planes */
-    /* light facial hair shadow along the jaw */
-    s += '<path d="M139 74 C141 88 146 95 152 98 C157 100 163 100 168 98 C174 95 179 88 181 74 C179 86 174 91 168 93 C163 95 157 95 152 93 C146 91 141 86 139 74 Z" fill="#1c130c" opacity=".26"/>';
-    s += '<path d="M150 84 C155 82 165 82 170 84 C165 87 155 87 150 84 Z" fill="#1c130c" opacity=".15"/>';
-    /* short cropped hair with a natural hairline */
-    s += '<path d="M135 64 C133 42 144 29 160 29 C176 29 187 42 185 64 '+
-         'C184 59 183 55 181 52 C177 47 169 45 160 45 C151 45 143 47 139 52 '+
-         'C137 55 136 59 135 64 Z" fill="#17120e"/>';
-    s += '<path d="M140 44 C146 35 154 32 162 32 C152 35 145 40 141 48 Z" fill="#332920" opacity=".9"/>';
-    s += '<g stroke="#2b2119" stroke-width="1.3" opacity=".8" fill="none">'+
-         '<path d="M146 38 C152 34 160 33 168 34"/><path d="M142 44 C150 39 162 38 172 40"/></g>';
+    /* light facial hair shadow along the jaw, when picked and not
+       under a hijab */
+    if(a.facialHair && a.hairStyle !== 'hijab'){
+      s += '<path d="M139 74 C141 88 146 95 152 98 C157 100 163 100 168 98 C174 95 179 88 181 74 C179 86 174 91 168 93 C163 95 157 95 152 93 C146 91 141 86 139 74 Z" fill="'+hair.beard+'" opacity=".26"/>';
+      s += '<path d="M150 84 C155 82 165 82 170 84 C165 87 155 87 150 84 Z" fill="'+hair.beard+'" opacity=".15"/>';
+    }
+    s += hairFrontSVG(a.hairStyle, hair);
     /* brows */
-    s += '<g fill="none" stroke="#1a130d" stroke-width="2.7" stroke-linecap="round">'+
+    s += '<g fill="none" stroke="'+hair.brow+'" stroke-width="2.7" stroke-linecap="round">'+
          '<path d="M142 63 C147 60 153 60 157 62"/><path d="M163 62 C167 60 173 60 178 63"/></g>';
     /* eyes: small, almond, dark irises */
     [149.5,170.5].forEach(function(x){
@@ -2323,9 +2687,9 @@
     s += '<g fill="'+SKIN.deep+'"><ellipse cx="155.5" cy="82.5" rx="2" ry="1.3"/><ellipse cx="164.5" cy="82.5" rx="2" ry="1.3"/></g>';
     s += '<path d="M153 82 C156 85 164 85 167 82" fill="none" stroke="'+SKIN.deep+'" stroke-width="1.4" opacity=".6"/>';
     /* mouth: closed, relaxed */
-    s += '<path d="M151 89 C155 86.8 158 87 160 88 C162 87 165 86.8 169 89 C166 93.4 154 93.4 151 89 Z" fill="#5a3428"/>';
-    s += '<path d="M151 88.6 C156 91 164 91 169 88.6" fill="none" stroke="#33190e" stroke-width="1.6"/>';
-    s += '<path d="M155 92 C158 93.2 162 93.2 165 92" fill="none" stroke="#7a4a38" stroke-width="1.6" opacity=".9"/>';
+    s += '<path d="M151 89 C155 86.8 158 87 160 88 C162 87 165 86.8 169 89 C166 93.4 154 93.4 151 89 Z" fill="'+SKIN.lip+'"/>';
+    s += '<path d="M151 88.6 C156 91 164 91 169 88.6" fill="none" stroke="'+SKIN.lipLine+'" stroke-width="1.6"/>';
+    s += '<path d="M155 92 C158 93.2 162 93.2 165 92" fill="none" stroke="'+SKIN.lipHi+'" stroke-width="1.6" opacity=".9"/>';
     return s;
   }
 
@@ -2474,26 +2838,40 @@
     var top=get('top'), bottom=get('bottom'), shoes=get('shoes'), hat=get('hat'),
         glasses=get('glasses'), bag=get('bag'), accessory=get('accessory'),
         bg=get('background'), frame=get('frame'), effect=get('effect');
+    /* No appearance, or a damaged one, is the original athlete. SKIN is
+       read by the arm, neck, and head art, so it is set for this render
+       and put back after, and one person's tone can never leak into the
+       next render. */
+    var appearance = sanitizeAppearance(opts.appearance);
+    var shape = shapeFor(appearance);
+    var worn = function(svg){ return warpSVG(svg, shape); };
+    var previousSkin = SKIN;
+    SKIN = appearanceOption('skin', appearance.skin);
     var s = '';
-    s += bgSVG(bg, u);
-    s += effectSVG(effect);
-    s += bagBackSVG(bag);
-    s += legsSVG(bottom);
-    s += shoeSVG(shoes,'L') + shoeSVG(shoes,'R');
-    s += accessorySVG(accessory,'floor');
-    s += neckSVG();
-    s += armSVG('L') + armSVG('R');
-    s += torsoSVG(top);
-    if(top.style!=='tee' && top.style!=='polo'){
-      s += sleeveSVG(top,'L') + sleeveSVG(top,'R');
-    }
-    s += bagFrontSVG(bag);
-    s += accessorySVG(accessory,'body');
-    /* Head, hat, and glasses scale together about the chin, which puts
-       the head at about 1:7.2 of the whole figure. */
-    s += '<g transform="translate(160 100) scale(.94) translate(-160 -100)">' +
-      headSVG() + hatSVG(hat) + glassesSVG(glasses) + accessorySVG(accessory,'head') + '</g>';
-    s += frameSVG(frame);
+    try {
+      s += bgSVG(bg, u);
+      s += effectSVG(effect);
+      s += worn(bagBackSVG(bag));
+      s += worn(legsSVG(bottom));
+      s += worn(shoeSVG(shoes,'L') + shoeSVG(shoes,'R'));
+      s += accessorySVG(accessory,'floor');   // on the floor: never warped
+      s += worn(neckSVG());
+      s += worn(armSVG('L') + armSVG('R'));
+      s += worn(torsoSVG(top));
+      if(top.style!=='tee' && top.style!=='polo'){
+        s += worn(sleeveSVG(top,'L') + sleeveSVG(top,'R'));
+      }
+      /* A duffel, tote, or shoe bag stands on the floor beside the
+         athlete; every other bag is worn and moves with the body. */
+      s += ['duffel','tote','shoebag'].indexOf(bag.style) >= 0
+        ? bagFrontSVG(bag) : worn(bagFrontSVG(bag));
+      s += worn(accessorySVG(accessory,'body'));
+      /* Head, hat, and glasses scale together about the chin, which puts
+         the head at about 1:7.2 of the whole figure. */
+      s += worn('<g transform="translate(160 100) scale(.94) translate(-160 -100)">' +
+        headSVG(appearance) + hatSVG(hat) + glassesSVG(glasses) + accessorySVG(accessory,'head') + '</g>');
+      s += frameSVG(frame);
+    } finally { SKIN = previousSkin; }
     var vb = opts.viewBox || '0 0 320 540';
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" role="img" aria-label="'+
       escapeHtml(opts.label||'Your athlete')+'" preserveAspectRatio="xMidYMid meet">'+s+'</svg>';
@@ -2531,7 +2909,11 @@
     consumeSecondChance: consumeSecondChance, grantPowerUp: grantPowerUp,
     streakMilestoneCoins: streakMilestoneCoins, powerUpForStreak: powerUpForStreak,
     finishRoundRewards: finishRoundRewards, filterShopItems: filterShopItems,
-    EFFECT_ANIMATIONS: EFFECT_ANIMATIONS
+    EFFECT_ANIMATIONS: EFFECT_ANIMATIONS,
+    APPEARANCE_OPTIONS: APPEARANCE_OPTIONS, DEFAULT_APPEARANCE: DEFAULT_APPEARANCE,
+    sanitizeAppearance: sanitizeAppearance,
+    /* The warp itself, exported so tests can measure fitting directly. */
+    shapeFor: shapeFor, warpSVG: warpSVG, widthAt: widthAt, heightShiftAt: heightShiftAt
   };
   root.NASMQuiz = NASMQuiz;
   if (typeof module !== 'undefined' && module.exports) module.exports = NASMQuiz;
@@ -2698,7 +3080,7 @@
       '<h1 tabindex="-1">NASM CPT Quiz</h1>' +
       '<p class="subtitle">' + escapeHtml(chapterSummary(DATA.chapters)) + '</p></div>' +
       '<div class="hero-character">' +
-      characterSVG(save.equipped, { label: 'Your athlete' }) + '</div>' +
+      characterSVG(save.equipped, { label: 'Your athlete', appearance: save.appearance }) + '</div>' +
       '<p class="hero-copy">Practice questions written for this quiz, in two sets. You are using the ' +
       '<strong>' + summary.label + ' set</strong> right now: ' + escapeHtml(summary.countsText) + '. ' +
       'Tap any highlighted term for a plain English definition, earn XP, and keep the streak alive. ' +
@@ -3226,7 +3608,7 @@
       '<div class="card level-card">' + levelBar() + '</div>' +
       '<section class="section shop-top">' +
       '<div class="character-card">' +
-      characterSVG(save.equipped, { label: 'Your athlete, as currently dressed' }) + '</div>' +
+      characterSVG(save.equipped, { label: 'Your athlete, as currently dressed', appearance: save.appearance }) + '</div>' +
       '<div class="card"><h2>Your athlete</h2>' +
       '<p><strong>' + save.spendableXP + ' spendable XP</strong> &middot; <strong>' +
       save.coins + ' coins</strong> &middot; ' + save.ownedItems.length + ' of ' +
@@ -3236,7 +3618,9 @@
           escapeHtml((ITEM_BY_ID[save.equipped[slot.id]] || {}).name || 'Default') + '</strong></li>';
       }).join('') + '</ul>' +
       '<div class="btn-row"><button type="button" class="btn" data-action="nav" ' +
-      'data-screen="shop">Open the shop</button></div></div></section>' +
+      'data-screen="shop">Open the shop</button></div>' +
+      '<p class="small muted">Skin tone, hair, body, build, and height are free to ' +
+      'change any time, at the top of the shop.</p></div></section>' +
       '<section class="section card"><h2>Power-ups</h2>' +
       '<p class="muted">Earned at streaks and on strong rounds, or bought at fixed coin prices. ' +
       'Armed boosts are saved with everything else.</p><ul class="equipped-list">' +
@@ -3295,6 +3679,58 @@
       'stroke-linejoin="round" stroke-linecap="round"/></svg>';
   }
 
+  /* Free customization, next to the athlete it changes. Traits a
+     person picks for themselves, every combination allowed, nothing
+     priced and nothing locked behind a level. Swatches carry their
+     name for a screen reader and a tick when picked, so the choice is
+     never colour alone. */
+  function appearancePicker() {
+    var a = save.appearance;
+    function button(field, value, picked, inner, extra) {
+      return '<button type="button" class="' + (extra && extra.swatch ? 'swatch' : 'shop-chip') +
+        (picked ? ' selected' : '') + '" data-action="appearance" data-field="' + field +
+        '" data-value="' + value + '" aria-pressed="' + (picked ? 'true' : 'false') + '"' +
+        (extra && extra.label ? ' aria-label="' + escapeHtml(extra.label) + '" title="' +
+          escapeHtml(extra.label) + '"' : '') +
+        (extra && extra.swatch ? ' style="--swatch:' + extra.swatch + '"' : '') +
+        (extra && extra.disabled ? ' disabled' : '') + '>' + inner + '</button>';
+    }
+    function group(title, controls, note) {
+      return '<div class="appearance-group"><h3>' + title + '</h3>' +
+        '<div class="appearance-row">' + controls + '</div>' +
+        (note ? '<p class="small muted">' + note + '</p>' : '') + '</div>';
+    }
+    function chips(field) {
+      return APPEARANCE_OPTIONS[field].map(function (o) {
+        return button(field, o.id, a[field] === o.id, escapeHtml(o.name));
+      }).join('');
+    }
+    function swatches(field, colour) {
+      return APPEARANCE_OPTIONS[field].map(function (o) {
+        var picked = a[field] === o.id;
+        return button(field, o.id, picked,
+          picked ? '<span aria-hidden="true">&#10003;</span>' : '',
+          { swatch: colour(o), label: o.name });
+      }).join('');
+    }
+    var hijab = a.hairStyle === 'hijab';
+    return '<div class="card appearance-card"><h2>Your athlete</h2>' +
+      '<p class="small muted">Free, always: no coins, no level, and every combination ' +
+      'is yours to pick. It is saved on this device and rides in your backup code, and ' +
+      'everything in the shop fits the body you pick.</p>' +
+      group('Skin tone', swatches('skin', function (o) { return o.base; })) +
+      group('Hair', chips('hairStyle')) +
+      group('Hair or hijab colour', swatches('hairColor', function (o) { return o.main; })) +
+      group('Body', chips('body')) +
+      group('Build', chips('build')) +
+      group('Height', chips('height')) +
+      group('Facial hair',
+        button('facialHair', 'on', a.facialHair && !hijab, 'On', { disabled: hijab }) +
+        button('facialHair', 'off', !a.facialHair || hijab, 'Off', { disabled: hijab }),
+        hijab ? 'Hidden under a hijab. Your pick comes back with any other hair.' : '') +
+      '</div>';
+  }
+
   /* Preview crops, so a cap card shows the head and a shoe card the feet
      instead of a tiny full figure. Every preview is the athlete as
      currently dressed, with just this item swapped in. */
@@ -3319,8 +3755,18 @@
     none: '52 70 216 215'
   };
   function previewView(item) {
-    if (item.slot === 'accessory') return ACCESSORY_VIEW[item.style] || PREVIEW_VIEW.accessory;
-    return PREVIEW_VIEW[item.slot] || '0 0 320 540';
+    var view = item.slot === 'accessory'
+      ? (ACCESSORY_VIEW[item.style] || PREVIEW_VIEW.accessory)
+      : (PREVIEW_VIEW[item.slot] || '0 0 320 540');
+    /* A shorter or taller athlete moves inside the portrait, so a crop
+       follows the part it is selling instead of framing where the
+       average athlete's cap used to be. Whole portraits never move. */
+    var shift = HEIGHT_SHIFT[save.appearance.height] || 0;
+    if (!shift || view === '0 0 320 540') return view;
+    var box = view.split(' ').map(Number);
+    box[1] += heightShiftAt(shift, box[1] + box[3] / 2);
+    box[1] = Math.max(0, Math.min(540 - box[3], Math.round(box[1])));
+    return box.join(' ');
   }
   function itemPreview(item) {
     if (item.slot === 'theme') {
@@ -3337,7 +3783,7 @@
     Object.keys(DEFAULT_EQUIPPED).forEach(function (k) { preview[k] = save.equipped[k]; });
     preview[item.slot] = item.id;
     return '<div class="item-preview">' +
-      characterSVG(preview, { viewBox: previewView(item), label: item.name + ' preview' }) + '</div>';
+      characterSVG(preview, { viewBox: previewView(item), label: item.name + ' preview', appearance: save.appearance }) + '</div>';
   }
 
   function itemCard(item) {
@@ -3465,7 +3911,8 @@
       'No real money and nothing random. Your level runs on lifetime XP, so exchanging and ' +
       'spending never lowers it.</p>' +
       '<section class="shop-top">' +
-      '<div class="character-card">' + characterSVG(save.equipped, { label: 'Your athlete, as currently dressed' }) + '</div>' +
+      '<div class="character-card">' + characterSVG(save.equipped, { label: 'Your athlete, as currently dressed', appearance: save.appearance }) + '</div>' +
+      '<div class="shop-side">' + appearancePicker() +
       '<div class="card exchange-card"><h2>Coins and XP</h2>' +
       '<p>You have <strong>' + save.coins + ' coins</strong> and <strong>' +
       save.spendableXP + ' spendable XP</strong>. <strong>' + EXCHANGE_XP + ' XP = ' +
@@ -3486,7 +3933,7 @@
       (blocks ? ' (' + blocks * EXCHANGE_XP + ' XP &rarr; ' + blocks * EXCHANGE_COINS + ' coins)' : '') +
       '</button></div>' +
       '<p class="small muted" style="margin:12px 0 0">Owned: ' + save.ownedItems.length + ' of ' +
-      SHOP_ITEMS.length + ' cosmetics, plus your power-ups.</p></div></section>' +
+      SHOP_ITEMS.length + ' cosmetics, plus your power-ups.</p></div></div></section>' +
       shopControls() + body;
   }
 
@@ -3690,6 +4137,21 @@
     if (action === 'choice') { answerChoice(Number(el.getAttribute('data-index'))); return; }
     if (action === 'next') { closeTerm(); nextQuestion(); return; }
 
+    if (action === 'appearance') {
+      /* Free traits: set one field, keep every other choice, and put
+         focus back on the same control after the re-render. The
+         sanitizer is the only gate, so a stray value changes nothing. */
+      var field = el.getAttribute('data-field'), value = el.getAttribute('data-value');
+      var candidate = Object.assign({}, save.appearance);
+      candidate[field] = field === 'facialHair' ? value === 'on' : value;
+      save.appearance = sanitizeAppearance(candidate);
+      persist();
+      render();
+      var again = app.querySelector('[data-action="appearance"][data-field="' + field +
+        '"][data-value="' + value + '"]');
+      if (again && !again.disabled) again.focus();
+      return;
+    }
     if (action === 'exchange') {
       var amount = el.getAttribute('data-amount');
       var done = exchangeXP(save, amount === 'all' ? 'all' : Number(amount));

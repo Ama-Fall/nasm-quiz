@@ -39,7 +39,7 @@ const app = fs.readFileSync(path.join(__dirname,'app.js'),'utf8');
 ok(app.includes('questionVisual(q.id, answered)'), 'quiz renders visual by answered state');
 ok(fs.readFileSync(path.join(__dirname,'index.html'),'utf8').includes('visuals.js'), 'index loads visuals');
 const sw = fs.readFileSync(path.join(__dirname,'sw.js'),'utf8');
-ok(sw.includes("'visuals.js'") && sw.includes('nasm-quiz-v7'), 'sw precaches, v7');
+ok(sw.includes("'visuals.js'") && sw.includes('nasm-quiz-v8'), 'sw precaches, v8');
 console.log(n + ' checks passed · 9 diagrams · coverage ' + covered.length + '/90' +
   ' (original ' + cov(bySet('original')) + '/' + bySet('original').length +
   ', expanded additions ' + cov(bySet('expanded-addition')) + '/' + bySet('expanded-addition').length + ')');

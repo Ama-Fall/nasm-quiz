@@ -148,3 +148,33 @@ or endorsed by NASM.
 ## Visuals (Dec 11, 2026)
 
 `visuals.js` holds 9 original inline-SVG diagrams for Chapters 1-3 (OPT model, noncommunicable disease, BMI, blood pressure, scope of practice, sales/marketing tools, self-determination theory, motivation, barriers/goals/support), attached to 38 of 90 questions by stable ID. Blank, text-free, neutral version before answering; labelled after. No study tab exists on this site, so there is no gallery. Check with `node test-visuals.js`. Future physical chapters should go heavier on diagrams.
+
+## Character customization (Dec 11, 2026)
+
+Free, at the top of the shop beside the athlete, never priced in coins
+or locked behind a level: 8 skin tones (each with its own shading and
+lips), hair (short, fade, curly, long, braids, bald, hijab), 11 hair
+or hijab colours, body (masculine, neutral, feminine), build (lean,
+athletic, fuller), height (shorter, average, taller), and facial hair
+on or off (hidden under a hijab, with the pick kept). Traits a person
+picks for themselves: no race or gender button, every combination
+allowed, the same face throughout, and the modest athletic clothes
+stay modest on every body.
+
+Nothing is redrawn per body. The figure is built once, then one
+coordinate warp is applied to the body and every worn layer, clip
+paths included: width varies smoothly by landmark (shoulders, chest,
+waist, hem, hips, thighs, knees, calves), so a tee drapes over wider
+hips instead of shelving, and height moves landmarks with the head and
+shoes rigid and the feet on the same shadow. Backgrounds, effects,
+frames, and floor items are never warped, and shop preview crops
+follow a shorter or taller athlete. Taller gains less than shorter
+loses because the portrait has little headroom above a pom beanie.
+
+Choices live in the save as `appearance` and ride in backup codes. The
+default is the original athlete, and the default shape skips the warp,
+so a save or backup from before customization renders byte for byte as
+before; `node test-customization.js` pins that against hashes captured
+from the pre-feature site, renders every body x build x height x hair
+combination and all 160 items on changed bodies, and measures the warp
+directly.

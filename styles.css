@@ -853,3 +853,32 @@ html[data-theme="theme-neon"] {
   24% { opacity: .8; }
   100% { opacity: 0; transform: translate(calc(var(--dx) * .7), calc(var(--dy) * .7)) rotate(150deg) scale(1.7); }
 }
+
+/* ---------- free character customization ----------
+   In the shop, beside the athlete it changes. Chips reuse the shop
+   chip look; swatches are full-size tap targets with a tick and a
+   ring when picked, never colour alone. */
+.shop-side { display: grid; gap: 16px; align-items: start; min-width: 0; }
+.appearance-card > p { margin-top: 0; }
+.appearance-group { margin-top: 14px; }
+.appearance-group h3 {
+  margin: 0 0 7px; font-size: .82rem; font-weight: 850;
+  letter-spacing: .05em; text-transform: uppercase; color: var(--muted);
+}
+.appearance-group > p { margin: 7px 0 0; }
+.appearance-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.appearance-row .shop-chip[disabled] { opacity: .45; cursor: not-allowed; }
+.swatch {
+  width: 46px; height: 46px; flex: none; padding: 0; border-radius: 50%;
+  background: var(--swatch); border: 2px solid rgba(190, 202, 240, .45);
+  color: #fff; font: inherit; font-weight: 900; font-size: 1.05rem; cursor: pointer;
+  display: grid; place-items: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .85), 0 0 6px rgba(0, 0, 0, .6);
+}
+.swatch.selected {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px var(--cyan-bg), 0 0 0 5px var(--cyan);
+}
+.swatch:focus-visible, .appearance-row .shop-chip:focus-visible {
+  outline: 3px solid var(--cyan); outline-offset: 2px;
+}
