@@ -7,7 +7,9 @@
 
    The UI is fully data-driven from window.QUIZ_DATA in data.js:
      { version, chapters: [{id, number, title}],
-       questions: [{id, chapter, set, q, choices, answer, why}],
+       questions: [{id, chapter, set, q, choices, answer, why, wrong}],
+       wrong is parallel to choices: null at the correct index and a
+       specific reason for every distractor (older data may omit it).
        glossary: [{id, term, aliases, full, def, example}] }
    A question's set is "original" or "expanded-addition". The Original
    set a learner can pick holds only the original questions, and the
@@ -1031,11 +1033,20 @@
       var answer = Math.floor(Number(q.answer));
       if (questionIds[id] || choices.length < 2 || !(answer >= 0 && answer < choices.length)) return;
       questionIds[id] = true;
+      /* Wrong-answer reasons stay parallel to the ORIGINAL choices, so
+         a shuffled display choice looks its reason up by original index
+         and can never borrow another choice's reason. The correct slot
+         is always null, whatever the data says. */
+      var wrongRaw = Array.isArray(q.wrong) ? q.wrong : [];
       data.questions.push({
         id: id, chapter: q.chapter == null ? '' : String(q.chapter),
         set: questionSetTag(q),   // missing or unrecognised means original
         q: String(q.q), choices: choices, answer: answer,
-        why: String(q.why || '')
+        why: String(q.why || ''),
+        wrong: choices.map(function (_, i) {
+          if (i === answer) return null;
+          return typeof wrongRaw[i] === 'string' ? wrongRaw[i].trim() : '';
+        })
       });
     });
 
@@ -1155,6 +1166,33 @@
       var t = a[i]; a[i] = a[j]; a[j] = t;
     }
     return a;
+  }
+
+  /* ================= wrong-answer reasons =================
+     Reasons are keyed by ORIGINAL choice index, never display position.
+     Displayed choices carry {text, original} through the shuffle, so
+     these lookups stay exact in every run, including choices a power-up
+     eliminated. The correct choice never has a wrong reason. */
+  function wrongReasonFor(question, original) {
+    if (!question || original === question.answer) return '';
+    var reason = (question.wrong || [])[original];
+    return typeof reason === 'string' ? reason : '';
+  }
+
+  /* Every displayed distractor that has a reason, in display order,
+     optionally leaving one original index out (the pick already
+     explained on its own). Eliminated and tried choices are still in
+     the displayed list, so they stay explainable after the final answer. */
+  function distractorReasons(question, displayed, excludeOriginal) {
+    var out = [];
+    (displayed || []).forEach(function (choice, i) {
+      if (!choice || choice.original === question.answer) return;
+      if (excludeOriginal != null && choice.original === excludeOriginal) return;
+      var reason = wrongReasonFor(question, choice.original);
+      if (reason) out.push({ display: i, original: choice.original,
+        text: choice.text, reason: reason });
+    });
+    return out;
   }
 
   /* ================= character art =================
@@ -2477,6 +2515,7 @@
     questionSetSummary: questionSetSummary, missedQuestionsForSet: missedQuestionsForSet,
     escapeHtml: escapeHtml, buildTermIndex: buildTermIndex,
     termMatcher: termMatcher, linkTerms: linkTerms, shuffle: shuffle,
+    wrongReasonFor: wrongReasonFor, distractorReasons: distractorReasons,
     EXCHANGE_XP: EXCHANGE_XP, EXCHANGE_COINS: EXCHANGE_COINS,
     SHOP_SLOTS: SHOP_SLOTS, SHOP_ITEMS: SHOP_ITEMS, ITEM_BY_ID: ITEM_BY_ID,
     SHOP_RARITIES: SHOP_RARITIES,
@@ -2864,6 +2903,44 @@
     quiz.secondChanceUsed = false; quiz.notice = null;
   }
 
+  /* Final-answer teaching block. This is only ever called once an answer
+     is recorded, which is what keeps Second Chance honest: a caught
+     first attempt records nothing and renders no feedback at all, so no
+     reason, correct answer, or explanation can leak before the retry.
+     On a miss, his own pick is explained first and prominently, then the
+     correct answer and the existing explanation. The remaining
+     distractors (all three after a correct pick) sit in a closed
+     details element, so study depth is there without clutter and Next
+     stays reachable. Term buttons live in the list, never the summary,
+     so definitions cannot fight the expand/collapse tap. */
+  function answerTeaching(item, record, chosenDisplay, letters) {
+    var q = item.question;
+    var chosenOriginal = item.choices[chosenDisplay].original;
+    var html = '';
+    if (!record.correct) {
+      var reason = wrongReasonFor(q, chosenOriginal);
+      if (reason) {
+        html += '<div class="wrong-why"><strong class="wrong-why-head">' +
+          'Why your answer is wrong</strong><p>' + terms(reason) + '</p></div>';
+      }
+      html += '<p class="correct-line"><strong>Correct answer:</strong> ' +
+        terms(q.choices[q.answer]) + '</p>';
+    }
+    if (q.why) html += '<p style="margin:0">' + terms(q.why) + '</p>';
+    var others = distractorReasons(q, item.choices,
+      record.correct ? null : chosenOriginal);
+    if (others.length) {
+      html += '<details class="other-choices"><summary>Why the other choices are wrong</summary><ul>' +
+        others.map(function (o) {
+          return '<li><span class="other-letter">' +
+            escapeHtml(letters[o.display] || String(o.display + 1)) + '</span>' +
+            '<div><strong>' + terms(o.text) + '</strong><p>' + terms(o.reason) +
+            '</p></div></li>';
+        }).join('') + '</ul></details>';
+    }
+    return html;
+  }
+
   function renderQuiz() {
     var item = quiz.items[quiz.index];
     var q = item.question;
@@ -2923,7 +3000,7 @@
           (record.notes && record.notes.length
             ? '<ul class="reward-notes">' + record.notes.map(function (n) {
                 return '<li>' + escapeHtml(n) + '</li>'; }).join('') + '</ul>' : '') +
-          (q.why ? '<p style="margin:0">' + terms(q.why) + '</p>' : '') + '</div>' +
+          answerTeaching(item, record, quiz.chosen, letters) + '</div>' +
           '<div class="quiz-actions"><button type="button" class="quit-btn" data-action="nav" data-screen="home">Quit quiz</button>' +
           '<button type="button" class="btn" id="next-btn" data-action="next">' +
           (quiz.index + 1 >= quiz.items.length ? 'See results' : 'Next question') + '</button></div>'
@@ -3095,6 +3172,9 @@
             return '<article class="missed-item"><span class="chapter-tag">' + escapeHtml(labelFor(q)) + '</span>' +
               '<h3>' + terms(q.q) + '</h3>' +
               '<p class="your-answer">&#10007; You picked: ' + terms(q.choices[x.answer.chosen]) + '</p>' +
+              (wrongReasonFor(q, x.answer.chosen)
+                ? '<div class="wrong-why"><strong class="wrong-why-head">Why that is wrong</strong><p>' +
+                  terms(wrongReasonFor(q, x.answer.chosen)) + '</p></div>' : '') +
               '<p class="right-answer">&#10003; Correct: ' + terms(q.choices[q.answer]) + '</p>' +
               (q.why ? '<p style="margin:0">' + terms(q.why) + '</p>' : '') + '</article>';
           }).join('') + '</section>'
@@ -3374,7 +3454,7 @@
       '<p class="small muted">Coins also land directly: 2 per correct answer, +5 at a streak ' +
       'of 5, +10 at 10 and every 10 after, a finishing bonus, and more for a perfect round. ' +
       'A normal Quick 10, 8 right with the two misses breaking the streaks, pays 96 XP and ' +
-      '20 direct coins: 39 coins in all once the XP is exchanged. A perfect Quick 10 pays 72.</p>' +
+      '20 direct coins: 39 coins in all once the XP is exchanged. A perfect Quick 10 pays 72 coins in all.</p>' +
       '<div class="btn-row">' +
       [50, 100, 250].map(function (n) {
         return '<button type="button" class="btn secondary small-btn" data-action="exchange" data-amount="' +

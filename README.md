@@ -45,6 +45,10 @@ touching the data.
 - Correct answers earn 10 XP and wrong ones 2 XP, with a streak bonus of
   +3 at a streak of 3 or more, +5 at 5 or more, and +10 at 10 or more.
   Going from level n to n+1 takes 100 + (n-1) x 50 lifetime XP.
+- Every distractor has its own specific reason. A miss explains his pick
+  first, then the correct answer; "Why the other choices are wrong"
+  expands the rest after any final answer. Second Chance shows none of
+  it until the retry is recorded.
 - Highlighted terms in questions, choices, and explanations open a
   definition panel on the same screen. Tapping a term inside a choice
   never picks that choice.

@@ -320,6 +320,33 @@ button { font: inherit; cursor: pointer; }
   border: 1px solid rgba(183, 156, 255, .55); border-radius: 999px;
   padding: 3px 12px; font-size: .85rem; font-weight: 850; font-variant-numeric: tabular-nums;
 }
+/* Why a wrong pick is wrong: its own panel, read before the correct
+   answer. Coral edge matches the wrong choice above it, text stays ink. */
+.wrong-why {
+  border: 1px solid var(--bad-line); border-left: 5px solid var(--bad-line);
+  border-radius: 12px; padding: 11px 14px; margin: 4px 0 12px;
+  background: rgba(58, 23, 32, .55);
+}
+.wrong-why-head { display: block; color: var(--bad); font-weight: 850; margin-bottom: 3px; }
+.wrong-why p { margin: 0; }
+.correct-line { margin: 0 0 7px; }
+.correct-line strong { color: var(--good); }
+/* Remaining distractors, closed by default so feedback stays short. */
+.other-choices { margin-top: 13px; border-top: 1px solid rgba(128, 150, 220, .28); padding-top: 4px; }
+.other-choices summary {
+  cursor: pointer; font-weight: 800; color: var(--cyan);
+  padding: 9px 2px; min-height: 44px; box-sizing: border-box;
+}
+.other-choices summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.other-choices ul { list-style: none; margin: 2px 0 4px; padding: 0; display: grid; gap: 11px; }
+.other-choices li { display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
+.other-choices li > div { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.other-choices li p { margin: 2px 0 0; color: var(--muted); }
+.other-letter {
+  flex: none; width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--bad-line); color: var(--bad);
+  font-weight: 850; font-size: .85rem; display: grid; place-items: center;
+}
 .quiz-actions { margin-top: 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .quit-btn { background: none; border: 0; color: var(--muted); font-weight: 750; padding: 10px 4px; text-decoration: underline; text-underline-offset: 3px; min-height: 46px; }
 .quit-btn:hover { color: var(--coral); }

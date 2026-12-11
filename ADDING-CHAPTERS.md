@@ -101,6 +101,12 @@ the shape itself changes in a way old code could not read, and then update
      do not put every correct answer at the same index.
    - `why`: a short explanation of the correct answer. This is shown after
      answering and again in the missed-question review, so make it teach.
+   - `wrong`: an array parallel to `choices`, `null` at the correct index
+     and one specific reason per distractor (what it actually describes or
+     confuses, never generic and never just restating the correct answer).
+     Reasons are looked up by original index, so shuffling stays exact.
+     Audit answer-length bias numerically too: correct strictly longest
+     only about as often as chance.
 
 5. **Never change, renumber, or reuse an existing question ID.** Saved
    progress points at IDs, so reusing one would attach someone's missed list
@@ -219,6 +225,9 @@ temporary directory for destructive checks; never leave stub data in the site.
      if (!Array.isArray(q.choices) || q.choices.length !== 4) problems.push(q.id + ': needs 4 choices');
      if (!(q.answer >= 0 && q.answer <= 3)) problems.push(q.id + ': answer out of range');
      if (!q.q || !q.why) problems.push(q.id + ': missing question or explanation');
+     if (!Array.isArray(q.wrong) || q.wrong.length !== 4 || q.wrong[q.answer] !== null ||
+         q.wrong.some((w, i) => i !== q.answer && !(typeof w === 'string' && w.trim())))
+       problems.push(q.id + ': wrong must be null at answer, a reason elsewhere');
      if (new Set(q.choices).size !== q.choices.length) problems.push(q.id + ': duplicate choice text');
    }
    for (const g of d.glossary) {
