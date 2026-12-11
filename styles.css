@@ -522,19 +522,6 @@ label.field-label { display: block; font-weight: 800; margin: 15px 0 6px; }
 }
 .equipped-list li:last-child { border-bottom: 0; }
 
-/* Correct answer burst. Pointer events off, removed by the script, and
-   never created at all under reduced motion. */
-.fx-layer { position: fixed; inset: 0; z-index: 54; pointer-events: none; overflow: hidden; }
-.fx-bit {
-  position: absolute; top: 34%; width: 9px; height: 5px; border-radius: 2px;
-  animation: fx-fall 1.25s ease-out forwards;
-}
-.fx-bit.round { width: 7px; height: 7px; border-radius: 50%; }
-@keyframes fx-fall {
-  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-  100% { transform: translate(var(--drift, 0px), 300px) rotate(var(--spin, 180deg)); opacity: 0; }
-}
-
 /* Shop themes. Every one stays a readable dark design: only the base
    tint and which accent leads change, text colours stay light, and
    correct and wrong keep their green and red plus their labels. */
@@ -559,6 +546,45 @@ html[data-theme="theme-mint"] {
   --card-grad: linear-gradient(160deg, #142a22 0%, #0f201a 62%, #12261f 100%);
 }
 
+/* Expanded shop themes: midnight indigo family variations, all dark and
+   vivid, no gold or amber primary. Lead accents stay bright enough for
+   button text in --accent-ink and for accent text on the card surfaces. */
+html[data-theme="theme-court"] {
+  --bg: #0d1430; --bg-deep: #0a1026; --surface: #182250; --surface-2: #202c66; --surface-3: #283678;
+  --cyan: #4dc9ff; --violet: #b79cff; --coral: #ff9a7a; --accent-ink: #062033; --term-ink: #bdeaff;
+  --card-grad: linear-gradient(160deg, #1a2456 0%, #141b42 62%, #181f4c 100%);
+}
+html[data-theme="theme-graphite"] {
+  --bg: #10131c; --bg-deep: #0c0f16; --surface: #1b202e; --surface-2: #242b3d; --surface-3: #2e364c;
+  --cyan: #3fd8e8; --violet: #c0c7e4; --coral: #5ee6b0; --accent-ink: #052830; --term-ink: #a5ecf5;
+  --card-grad: linear-gradient(160deg, #1e2434 0%, #171c29 62%, #1b2130 100%);
+}
+html[data-theme="theme-forest"] {
+  --bg: #081612; --bg-deep: #06110e; --surface: #10241c; --surface-2: #163026; --surface-3: #1d3d30;
+  --cyan: #5ee6b0; --violet: #7fe6f2; --coral: #ffb59c; --accent-ink: #052416; --term-ink: #b8f4da;
+  --card-grad: linear-gradient(160deg, #12281f 0%, #0e1e17 62%, #11241c 100%);
+}
+html[data-theme="theme-glacier"] {
+  --bg: #0a1424; --bg-deep: #08101d; --surface: #122238; --surface-2: #182c48; --surface-3: #203858;
+  --cyan: #9be8ff; --violet: #6fc3ff; --coral: #b79cff; --accent-ink: #0a2436; --term-ink: #cdf2ff;
+  --card-grad: linear-gradient(160deg, #14263e 0%, #101d31 62%, #132238 100%);
+}
+html[data-theme="theme-plum"] {
+  --bg: #160d24; --bg-deep: #110a1c; --surface: #241638; --surface-2: #2f1e48; --surface-3: #3b2658;
+  --cyan: #c99aff; --violet: #5ee6b0; --coral: #ff8fc0; --accent-ink: #26104a; --term-ink: #e6d4ff;
+  --card-grad: linear-gradient(160deg, #271a40 0%, #1d1332 62%, #231738 100%);
+}
+html[data-theme="theme-rose"] {
+  --bg: #170d1c; --bg-deep: #120a16; --surface: #26142e; --surface-2: #321b3c; --surface-3: #3f234c;
+  --cyan: #ff8fc0; --violet: #3fd8e8; --coral: #b79cff; --accent-ink: #3a0d26; --term-ink: #ffd2e6;
+  --card-grad: linear-gradient(160deg, #2a1734 0%, #201128 62%, #261430 100%);
+}
+html[data-theme="theme-neon"] {
+  --bg: #0d0a24; --bg-deep: #0a081c; --surface: #1a1440; --surface-2: #231b54; --surface-3: #2d2368;
+  --cyan: #ff7ae0; --violet: #3fd8e8; --coral: #5ee6b0; --accent-ink: #360a2e; --term-ink: #ffc9f2;
+  --card-grad: linear-gradient(160deg, #1e1748 0%, #161136 62%, #1b1442 100%);
+}
+
 @media (min-width: 640px) {
   .hero { grid-template-columns: minmax(0, 1fr) 196px; }
   .hero-character { grid-row: span 2; }
@@ -570,4 +596,229 @@ html[data-theme="theme-mint"] {
 }
 @media (min-width: 960px) {
   .item-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---------- shop browsing, rarity, power-ups ---------- */
+.shop-chips {
+  display: flex; gap: 8px; overflow-x: auto; padding: 16px 2px 8px;
+  scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+}
+.shop-chip {
+  flex: none; min-height: 46px; padding: 8px 14px; border-radius: 999px;
+  border: 2px solid rgba(128, 150, 220, .34); background: rgba(32, 40, 66, .9);
+  color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.shop-chip .chip-count { color: var(--muted); font-weight: 700; font-size: .85em; }
+.shop-chip.selected { border-color: var(--cyan); background: var(--cyan-bg); color: var(--cyan); }
+.shop-chip.selected .chip-count { color: var(--cyan); }
+.shop-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 2px; }
+.shop-filters label { display: grid; gap: 5px; font-size: .82rem; font-weight: 800; color: var(--muted); min-width: 0; }
+.shop-filters select {
+  min-height: 48px; width: 100%; padding: 8px 10px; border-radius: 12px; font: inherit;
+  font-size: .95rem; font-weight: 700; color: var(--ink);
+  background: var(--surface-2); border: 2px solid rgba(128, 150, 220, .38);
+}
+@media (max-width: 560px) { .shop-filters { grid-template-columns: 1fr 1fr; } .shop-filters label:last-child { grid-column: 1 / -1; } }
+/* Rarity is a word first; the colour only backs it up. */
+.item-card { border-top: 4px solid var(--rarity, rgba(128, 150, 220, .26)); }
+.item-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; }
+.rarity-badge, .power-tag {
+  font-size: .74rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 999px; color: #0a0f1e; background: var(--rarity, var(--cyan));
+}
+.power-tag { background: var(--mint); }
+.item-card .preview-btn { margin-bottom: 8px; }
+.power-card-icon {
+  height: 92px; display: grid; place-items: center; border-radius: 13px; color: var(--mint);
+  background: radial-gradient(circle at 50% 38%, rgba(94, 230, 176, .22), rgba(12, 17, 34, .96) 68%);
+  border: 1px solid rgba(94, 230, 176, .3);
+}
+.power-card-icon svg { width: 52px; height: 52px; }
+.power-earned { color: var(--muted); margin: 6px 0 0; }
+.power-earned strong { color: var(--mint); }
+.coin-chip {
+  display: inline-flex; align-items: center; gap: 5px; background: var(--good-bg);
+  color: var(--mint); border: 1px solid rgba(94, 230, 176, .45);
+  padding: 2px 11px 2px 7px; border-radius: 999px; font-size: .88rem; font-weight: 850;
+  white-space: nowrap;
+}
+.reward-notes { margin: 0 0 9px; padding-left: 19px; color: var(--muted); font-size: .92rem; }
+.reward-notes li { margin: 2px 0; }
+.reward-summary { max-width: 52ch; margin: 6px auto 0; }
+
+/* In-quiz power-up bar: four across on a phone, eight on a wide screen. */
+.power-bar {
+  margin: 16px 0 14px; padding: 13px; border-radius: 18px;
+  border: 1px solid rgba(128, 150, 220, .3); background: rgba(18, 24, 46, .72);
+}
+.power-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.power-head h2 { margin: 0; font-size: 1rem; }
+.power-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 760px) { .power-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.power-btn {
+  display: flex; flex-direction: column; gap: 2px; align-items: stretch; text-align: left;
+  min-height: 96px; padding: 9px; border-radius: 14px; font: inherit; cursor: pointer;
+  color: var(--ink); background: var(--surface-2); border: 2px solid rgba(128, 150, 220, .34);
+}
+.power-btn:hover:not([disabled]) { border-color: var(--mint); }
+.power-btn[disabled] { opacity: .52; cursor: not-allowed; }
+.power-btn.active { opacity: 1; border-color: var(--mint); background: var(--good-bg); box-shadow: inset 0 0 0 1px var(--mint); }
+.power-btn-top { display: flex; justify-content: space-between; align-items: center; color: var(--mint); }
+.power-icon { width: 24px; height: 24px; flex: none; }
+.power-count { font-weight: 900; font-size: .85rem; color: var(--ink); background: rgba(9, 13, 25, .6); padding: 1px 7px; border-radius: 999px; }
+.power-name { font-weight: 850; font-size: .82rem; line-height: 1.15; }
+.power-short { color: var(--muted); font-size: .72rem; line-height: 1.2; }
+.power-btn.active .power-short { color: var(--mint); font-weight: 800; }
+.power-warning {
+  margin: 11px 0 0; padding: 10px 12px; border-radius: 12px; font-size: .92rem;
+  border: 2px solid var(--coral); background: rgba(58, 23, 32, .5);
+}
+.power-help { margin-top: 10px; font-size: .92rem; }
+.power-help summary { cursor: pointer; font-weight: 800; color: var(--cyan); min-height: 32px; }
+.power-help ul { margin: 8px 0 0; padding-left: 19px; color: var(--muted); }
+.power-help li { margin: 5px 0; }
+.power-help strong { color: var(--ink); }
+.quiz-notice {
+  margin: 0 0 13px; padding: 10px 13px; border-radius: 12px; font-weight: 750;
+  border: 1px solid rgba(94, 230, 176, .5); background: var(--good-bg); color: var(--ink);
+}
+.choice.eliminated { opacity: .48; }
+.choice.eliminated .choice-body { color: var(--muted); }
+.choice.eliminated .choice-note { color: var(--coral); }
+
+/* ---------- answer effects: 17 families ----------
+   Pointer events off, removed by the script, and never created at all
+   under reduced motion. Every family has its own shape and motion; the
+   colours come from the effect item itself. */
+.fx-layer { position: fixed; inset: 0; z-index: 54; pointer-events: none; overflow: hidden; }
+.fx-particle { position: absolute; opacity: 0; pointer-events: none; will-change: transform, opacity; }
+.fx-reward {
+  position: absolute; transform: translate(-50%, -100%); white-space: nowrap;
+  font-weight: 900; font-size: 1.12rem; color: var(--ink); pointer-events: none;
+  background: rgba(9, 13, 25, .88); border: 2px solid var(--mint); border-radius: 999px;
+  padding: 5px 15px; box-shadow: var(--shadow); animation: fx-reward 1.35s ease-out forwards;
+}
+@keyframes fx-reward {
+  0% { opacity: 0; transform: translate(-50%, -60%) scale(.85); }
+  16% { opacity: 1; transform: translate(-50%, -115%) scale(1.06); }
+  34% { transform: translate(-50%, -135%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -240%) scale(1); }
+}
+.choice.fx-wrong { animation: fx-wrong .4s ease-in-out; }
+@keyframes fx-wrong { 0%,100% { transform: translateX(0); } 30% { transform: translateX(-5px); } 65% { transform: translateX(5px); } }
+
+/* Cyan Spark: short streaks fired straight out of the answer. */
+.fx-spark .fx-particle { width: 22px; height: 4px; border-radius: 4px; background: var(--fx-color); box-shadow: 0 0 9px var(--fx-color); animation: fx-burst .8s cubic-bezier(.1,.8,.3,1) forwards; }
+@keyframes fx-burst {
+  0% { opacity: 1; transform: translate(0,0) rotate(var(--rot)) scaleX(.4); }
+  100% { opacity: 0; transform: translate(var(--dx),var(--dy)) rotate(var(--rot)) scaleX(1.15); }
+}
+/* Heart Rate Pulse: drawn pulse lines sweeping across and fading. */
+.fx-pulse .fx-particle { width: 200px; height: 49px; margin: -24px 0 0 -100px; filter: drop-shadow(0 0 7px var(--fx-color)); animation: fx-pulse 1.25s ease-out forwards; }
+.fx-pulse .fx-particle svg { width: 100%; height: 100%; display: block; }
+@keyframes fx-pulse {
+  0% { opacity: 0; transform: translateX(-70px) scaleX(.55) scaleY(calc(.7 + var(--i) * .22)); }
+  22% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(80px) scaleX(1.25) scaleY(calc(1 + var(--i) * .3)); }
+}
+/* Training Rings: concentric circles opening one after another. */
+.fx-rings .fx-particle { width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; border: 4px solid var(--fx-color); box-shadow: 0 0 14px var(--fx-color), inset 0 0 14px rgba(255,255,255,.12); animation: fx-ring 1.3s ease-out forwards; }
+@keyframes fx-ring { 0% { opacity: .95; transform: scale(.12) rotate(0deg); } 100% { opacity: 0; transform: scale(2.6) rotate(40deg); } }
+/* Finish Line Confetti: rectangles raining down, spinning. */
+.fx-confetti .fx-particle { width: 10px; height: 6px; border-radius: 2px; background: var(--fx-color); animation: fx-fall 1.5s ease-in forwards; }
+@keyframes fx-fall {
+  0% { opacity: 1; transform: translate(0,0) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--drift), 380px) rotate(var(--spin)); }
+}
+/* Second Wind: tall soft columns of light breathing upward. */
+.fx-aura .fx-particle { width: 16px; height: 130px; border-radius: 999px; background: linear-gradient(180deg, transparent, var(--fx-color), transparent); filter: blur(4px); animation: fx-rise-soft 1.5s ease-out forwards; }
+@keyframes fx-rise-soft {
+  0% { opacity: 0; transform: translateY(30px) scaleY(.5); }
+  28% { opacity: .85; }
+  100% { opacity: 0; transform: translate(var(--drift), -190px) scaleY(1.35); }
+}
+/* Calm Ripple: flat ellipses, like water, slower and wider than rings. */
+.fx-ripple .fx-particle { width: 150px; height: 46px; margin: -23px 0 0 -75px; border-radius: 50%; border: 3px solid var(--fx-color); animation: fx-ripple 1.6s ease-out forwards; }
+@keyframes fx-ripple { 0% { opacity: .9; transform: scale(.15,.3); } 100% { opacity: 0; transform: scale(2.4,1.7); } }
+/* Starfall: four-point stars drifting down slowly, twinkling. */
+.fx-starfall .fx-particle { width: 17px; height: 17px; background: var(--fx-color); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 6px var(--fx-color)); animation: fx-starfall 1.7s ease-in-out forwards; }
+@keyframes fx-starfall {
+  0% { opacity: 0; transform: translate(0,0) rotate(0deg) scale(var(--scale)); }
+  20% { opacity: 1; }
+  55% { opacity: .45; }
+  100% { opacity: 0; transform: translate(var(--drift), 300px) rotate(160deg) scale(calc(var(--scale) * .7)); }
+}
+/* XP Orbs: glowing balls floating up with a sway. */
+.fx-orbs .fx-particle { width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #fff, var(--fx-color) 58%, transparent 78%); box-shadow: 0 0 16px var(--fx-color); animation: fx-orb 1.55s ease-out forwards; }
+@keyframes fx-orb {
+  0% { opacity: 0; transform: translate(0,20px) scale(.5); }
+  18% { opacity: 1; }
+  55% { transform: translate(calc(var(--drift) * -0.5), -95px) scale(var(--scale)); }
+  100% { opacity: 0; transform: translate(var(--drift), -215px) scale(calc(var(--scale) * .8)); }
+}
+/* Comet Trails: bright heads with long tails, diagonal and fast. */
+.fx-comet .fx-particle { width: 130px; height: 5px; border-radius: 999px; background: linear-gradient(90deg, transparent, var(--fx-color) 72%, #fff); box-shadow: 0 0 12px var(--fx-color); animation: fx-comet 1s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes fx-comet {
+  0% { opacity: 0; transform: translate(0,0) rotate(-24deg) scaleX(.5); }
+  14% { opacity: 1; }
+  100% { opacity: 0; transform: translate(460px,205px) rotate(-24deg) scaleX(1.15); }
+}
+/* Finish Ribbons: long strips streaming sideways, waving. */
+.fx-ribbons .fx-particle { width: 170px; height: 13px; border-radius: 999px 4px 999px 4px; background: linear-gradient(90deg, transparent, var(--fx-color) 24%, var(--fx-color) 78%, transparent); animation: fx-ribbon 1.45s ease-in-out forwards; }
+@keyframes fx-ribbon {
+  0% { opacity: 0; transform: translate(0,0) rotate(-9deg) scaleX(.55); }
+  18% { opacity: .95; }
+  52% { transform: translate(230px,-38px) rotate(7deg) scaleX(1.05); }
+  100% { opacity: 0; transform: translate(470px,24px) rotate(-5deg) scaleX(.85); }
+}
+/* Shockwave: shards thrown hard outward, then dropping. */
+.fx-shockwave .fx-particle { width: 26px; height: 9px; background: var(--fx-color); clip-path: polygon(0 50%, 30% 0, 100% 50%, 30% 100%); box-shadow: 0 0 10px var(--fx-color); animation: fx-shock 1.05s cubic-bezier(.05,.85,.25,1) forwards; }
+@keyframes fx-shock {
+  0% { opacity: 1; transform: translate(0,0) rotate(var(--rot)) scale(.5); }
+  62% { opacity: 1; transform: translate(calc(var(--dx) * 1.35), calc(var(--dy) * 1.35)) rotate(var(--rot)) scale(1.25); }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 1.55), calc(var(--dy) * 1.55 + 55px)) rotate(calc(var(--rot) + 70deg)) scale(.8); }
+}
+.fx-shockwave .fx-particle:first-child { width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; border: 5px solid var(--fx-color); background: none; clip-path: none; animation: fx-ring .95s cubic-bezier(.05,.85,.25,1) forwards; }
+/* Night Lightning: jagged bolts flashing twice at the screen edges. */
+.fx-lightning .fx-particle { width: 42px; height: 190px; background: var(--fx-color); clip-path: polygon(58% 0, 18% 42%, 44% 42%, 12% 78%, 36% 74%, 24% 100%, 78% 48%, 50% 52%, 86% 18%, 60% 22%); filter: drop-shadow(0 0 12px var(--fx-color)); animation: fx-bolt .95s steps(1,end) forwards; }
+@keyframes fx-bolt {
+  0%,12%,30%,58% { opacity: 1; transform: scaleY(1); }
+  6%,20%,44%,72%,100% { opacity: 0; transform: scaleY(1.08); }
+}
+/* Streak Flame: teardrops flickering up, narrowing as they climb. */
+.fx-flame .fx-particle { width: 20px; height: 42px; background: linear-gradient(180deg, #fff2e8, var(--fx-color) 42%, rgba(255,90,70,.15)); clip-path: polygon(50% 0, 86% 42%, 100% 78%, 74% 100%, 26% 100%, 0 78%, 14% 42%); filter: blur(1px) drop-shadow(0 0 10px var(--fx-color)); animation: fx-flame 1.25s ease-out forwards; }
+@keyframes fx-flame {
+  0% { opacity: 0; transform: translate(0,26px) scale(.6,1.2); }
+  18% { opacity: 1; }
+  48% { transform: translate(calc(var(--drift) * .45), -80px) scale(1.12,.9) rotate(-6deg); }
+  100% { opacity: 0; transform: translate(var(--drift), -205px) scale(.32,1.45) rotate(8deg); }
+}
+/* Finish Fireworks: three centres, dots that burst then fall. */
+.fx-fireworks .fx-particle { width: 8px; height: 8px; border-radius: 50%; background: var(--fx-color); box-shadow: 0 0 11px var(--fx-color); animation: fx-firework 1.5s cubic-bezier(.1,.75,.35,1) forwards; }
+@keyframes fx-firework {
+  0% { opacity: 1; transform: translate(0,0) scale(1.25); }
+  55% { opacity: 1; transform: translate(var(--dx),var(--dy)) scale(1); }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 1.08), calc(var(--dy) + 95px)) scale(.55); }
+}
+/* Prism Shards: triangles turning slowly, catching the light. */
+.fx-prism .fx-particle { width: 30px; height: 30px; background: linear-gradient(135deg, #fff, var(--fx-color) 48%, rgba(20,26,54,.35)); clip-path: polygon(50% 0, 100% 88%, 0 88%); filter: drop-shadow(0 0 8px var(--fx-color)); animation: fx-prism 1.6s ease-out forwards; }
+@keyframes fx-prism {
+  0% { opacity: 0; transform: translate(0,24px) rotate(0deg) scale(.45); }
+  20% { opacity: .96; }
+  100% { opacity: 0; transform: translate(var(--drift),-150px) rotate(var(--spin)) scale(var(--scale)); }
+}
+/* Launch Trail: a tight column shooting straight up. */
+.fx-launch .fx-particle { width: 7px; height: 58px; border-radius: 999px; background: linear-gradient(180deg, #fff, var(--fx-color), transparent); box-shadow: 0 0 13px var(--fx-color); animation: fx-launch 1.15s cubic-bezier(.15,.8,.3,1) forwards; }
+@keyframes fx-launch {
+  0% { opacity: 0; transform: translateY(70px) scaleY(.35); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--drift) * .25), -360px) scaleY(1.5); }
+}
+/* Nebula Second Wind: big soft clouds swirling, the chase effect. */
+.fx-nebula .fx-particle { width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: radial-gradient(circle, var(--fx-color) 0%, transparent 68%); filter: blur(13px); mix-blend-mode: screen; animation: fx-nebula 1.9s ease-out forwards; }
+.fx-nebula .fx-particle:nth-child(3n) { width: 14px; height: 14px; margin: 0; border-radius: 0; filter: drop-shadow(0 0 8px var(--fx-color)); background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+@keyframes fx-nebula {
+  0% { opacity: 0; transform: translate(0,0) rotate(0deg) scale(.35); }
+  24% { opacity: .8; }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * .7), calc(var(--dy) * .7)) rotate(150deg) scale(1.7); }
 }

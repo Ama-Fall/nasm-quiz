@@ -146,19 +146,25 @@
       .map(function (id) { return byId[id]; }).filter(Boolean);
   }
 
-  /* ================= shop =================
-     Cosmetics only, bought with coins. Coins come from one place:
-     exchanging spendable XP at 5 XP = 1 coin. Level always runs on
-     lifetime XP, which never goes down, so exchanging and spending can
-     never lower a level. No real money, no random boxes: every item is
-     listed at a fixed price and stays bought.
+  /* ================= shop, coins, and power-ups =================
+     Cosmetics and study power-ups, bought with coins. Coins are earned
+     two ways: directly while answering (2 per correct answer, streak
+     milestone coins, and a finishing bonus, with more for a perfect
+     round) and by exchanging spendable XP at 5 XP = 1 coin. Level
+     always runs on lifetime XP, which never goes down, so exchanging
+     and spending can never lower a level. No real money, no random
+     boxes: every cosmetic and consumable is listed at a fixed price.
 
-     Prices are set from the real XP rules above. A good Quick 10 (8 of
-     10 right) earns about 96 to 110 XP, a perfect one 141 XP, so about
-     19 to 28 coins: the 15 and 18 coin starters are reachable after
-     roughly one good Quick 10. A perfect Expanded run of 90 earns
-     1,741 XP (348 coins) and a realistic one far less, so the 260 to
-     380 coin pieces take several sessions. */
+     Exact reference maths, starting from a streak of 0 and no boosts.
+     A normal Quick 10 here means right, right, right, right, wrong,
+     twice (8 of 10): 96 XP, which exchanges for 19 coins with 1 XP
+     left, plus 16 correct-answer coins and a 4 coin finishing bonus,
+     for 39 coins in all. A perfect Quick 10 is 141 XP (28 coins, 1 XP
+     left) plus 20 correct-answer, 15 streak milestone, 4 finishing,
+     and 5 perfect coins: 72 coins. So one normal session buys a real
+     Common piece, Rare pieces (70 to 175) still take a few sessions,
+     and the 850 coin chase effect is about 22 normal Quick 10s.
+     Cosmetic prices are the catalog's own and are not touched here. */
   var EXCHANGE_XP = 5;      // 5 spendable XP ...
   var EXCHANGE_COINS = 1;   // ... exchanges for 1 coin
 
@@ -169,7 +175,9 @@
     { id: 'hat', name: 'Hats and caps' },
     { id: 'glasses', name: 'Glasses' },
     { id: 'bag', name: 'Bags' },
+    { id: 'accessory', name: 'Accessories' },
     { id: 'background', name: 'Backgrounds' },
+    { id: 'frame', name: 'Portrait frames' },
     { id: 'effect', name: 'Answer effects' },
     { id: 'theme', name: 'Themes' }
   ];
@@ -229,14 +237,174 @@
     { id:'theme-current', slot:'theme', name:'Deep Current', price:80, desc:'Deep teal water with bright cyan.', art:'current', swatch:['#08151a','#35e0d0','#6fc3ff','#ffb59c'] },
     { id:'theme-violet', slot:'theme', name:'Violet Night', price:120, desc:'Violet takes the lead, cyan supports.', art:'violet', swatch:['#120e26','#b79cff','#3fd8e8','#ff9a7a'] },
     { id:'theme-dusk', slot:'theme', name:'Coral Dusk', price:160, desc:'Warm coral and pink over a plum base.', art:'dusk', swatch:['#171020','#ff9a7a','#ff8fc0','#3fd8e8'] },
-    { id:'theme-mint', slot:'theme', name:'Mint Circuit', price:210, desc:'Mint green circuits on deep green.', art:'mint', swatch:['#0a1714','#5ee6b0','#3fd8e8','#b79cff'] }
+    { id:'theme-mint', slot:'theme', name:'Mint Circuit', price:210, desc:'Mint green circuits on deep green.', art:'mint', swatch:['#0a1714','#5ee6b0','#3fd8e8','#b79cff'] },
+
+    /* ---- expanded catalog. Original designs only: colour blocking,
+       geometric prints, retro track shapes, compression fits and tech
+       details, with no brand marks anywhere. pattern and panel are read
+       by the torso, sleeve, leg and shoe drawing below, so the print is
+       really on the garment. Rarity is filled in from price after the
+       list, which keeps every band honest. ---- */
+    { id:'top-stripe-tee', slot:'top', name:'Lane Stripe Tee', price:12, desc:'Navy tee with clean cyan lane stripes across the chest.', style:'tee', pattern:'stripes', main:'#24315e', light:'#303f78', dark:'#182144', accent:'#3fd8e8', panel:'#e8edff' },
+    { id:'top-coral-block', slot:'top', name:'Teal Colour Block Tee', price:22, desc:'Deep teal up top, coral panel below, mint line between.', style:'tee', pattern:'colorblock', main:'#135263', light:'#1a6a80', dark:'#0c3945', accent:'#5ee6b0', panel:'#b8503f' },
+    { id:'top-mesh-long', slot:'top', name:'Mesh Panel Long Sleeve', price:32, desc:'Charcoal long sleeve with dotted mesh side panels.', style:'long', pattern:'mesh', main:'#2e3348', light:'#3d435e', dark:'#1e2233', accent:'#5ee6b0', panel:'#1a1e30' },
+    { id:'top-crew', slot:'top', name:'Slate Crew Sweatshirt', price:48, desc:'A relaxed crew sweatshirt with ribbed collar and hem.', style:'crew', main:'#3a4a6b', light:'#4a5d84', dark:'#28354f', accent:'#7fe6f2', panel:'#28354f' },
+    { id:'top-coach-polo', slot:'top', name:'Coach Polo', price:58, desc:'A tidy coaching polo with a button placket and chest ring.', style:'polo', main:'#14506b', light:'#1b688a', dark:'#0d3749', accent:'#3fd8e8', panel:'#0d3749' },
+    { id:'top-diagonal', slot:'top', name:'Diagonal Rush Tee', price:72, desc:'A violet tee cut by one bold cyan diagonal.', style:'tee', pattern:'diagonal', main:'#3c2a72', light:'#4c3790', dark:'#2a1e54', accent:'#3fd8e8', panel:'#17748e' },
+    { id:'top-compression', slot:'top', name:'Contour Compression Top', price:88, desc:'Full coverage compression with seams that follow the training lines.', style:'compression', pattern:'contour', main:'#1b1f31', light:'#282e45', dark:'#121522', accent:'#3fd8e8', panel:'#22305e' },
+    { id:'top-retro-hoodie', slot:'top', name:'Retro Band Hoodie', price:125, desc:'Plum hoodie with wide retro bands in coral and cream.', style:'hoodie', pattern:'retro', main:'#472a5e', light:'#573873', dark:'#331d45', accent:'#ff9a7a', panel:'#e8dcc8' },
+    { id:'top-windbreaker', slot:'top', name:'Cyan Windbreaker', price:145, desc:'A hooded windbreaker, cyan shell over a navy lower panel.', style:'windbreaker', pattern:'colorblock', main:'#17748e', light:'#1f94b4', dark:'#0f5064', accent:'#e8edff', panel:'#1e2854' },
+    { id:'top-chevron-zip', slot:'top', name:'Chevron Quarter Zip', price:165, desc:'Quarter zip with stacked chevrons pointing up the chest.', style:'zip', pattern:'chevron', main:'#24315e', light:'#303f78', dark:'#182144', accent:'#5ee6b0', panel:'#17748e' },
+    { id:'top-abstract-hoodie', slot:'top', name:'Abstract Camo Hoodie', price:185, desc:'Soft abstract shapes in indigo, teal and violet.', style:'hoodie', pattern:'abstract', main:'#26315e', light:'#323f78', dark:'#182040', accent:'#3fd8e8', panel:'#146b5c', accent2:'#5d42ad' },
+    { id:'top-training-vest', slot:'top', name:'Coral Training Vest', price:205, desc:'A zip training vest worn over a charcoal long sleeve.', style:'vest', main:'#a8442f', light:'#c4563a', dark:'#752d1f', accent:'#f3f5ff', panel:'#752d1f', under:'#2b3049', underDark:'#1b1f31', underLight:'#3a4060' },
+    { id:'top-circuit', slot:'top', name:'Circuit Compression Top', price:235, desc:'Glowing circuit traces across a midnight compression top.', style:'compression', pattern:'circuit', main:'#161c38', light:'#20284c', dark:'#0f1327', accent:'#3fd8e8', panel:'#5ee6b0' },
+    { id:'top-gradient-jacket', slot:'top', name:'Aurora Gradient Jacket', price:270, desc:'Violet shoulders fading into cyan at the hem.', style:'jacket', pattern:'gradient', main:'#46307e', light:'#573d99', dark:'#2a1e54', accent:'#7fe6f2', panel:'#17748e' },
+    { id:'top-reflective', slot:'top', name:'Night Reflective Shell', price:310, desc:'Graphite shell with silver reflective bands for night sessions.', style:'windbreaker', pattern:'reflective', main:'#232838', light:'#313850', dark:'#161a26', accent:'#3fd8e8', panel:'#c9d4e8' },
+    { id:'top-retro-track', slot:'top', name:'Heritage Track Jacket', price:360, desc:'Cream retro track jacket with navy and coral bands.', style:'jacket', pattern:'retro', main:'#d8d2c2', light:'#efe9da', dark:'#a89f88', accent:'#b8503f', panel:'#24315e' },
+    { id:'top-prism-hoodie', slot:'top', name:'Prism Geometry Hoodie', price:460, desc:'Faceted triangles in cyan, violet and coral.', style:'hoodie', pattern:'prism', main:'#1d2450', light:'#283268', dark:'#141a3a', accent:'#3fd8e8', panel:'#5d42ad', accent2:'#b8503f' },
+    { id:'top-summit-shell', slot:'top', name:'Summit Shell Jacket', price:720, desc:'The chase piece. A dawn summit printed across a technical shell.', style:'jacket', pattern:'peaks', main:'#2a2358', light:'#383073', dark:'#1c1742', accent:'#ff9a7a', panel:'#141a3e', accent2:'#cfd9ff' },
+
+    { id:'bottom-fleece', slot:'bottom', name:'Fleece Sweatpants', price:20, desc:'Soft fleece sweatpants for rest days and warmups.', style:'joggers', main:'#44506e', light:'#55648a', dark:'#303a52', accent:'#c0c7e4', panel:'#303a52' },
+    { id:'bottom-mint-stripe', slot:'bottom', name:'Mint Stripe Joggers', price:28, desc:'Charcoal joggers with a single mint side stripe.', style:'joggers', pattern:'side', main:'#272d42', light:'#353d58', dark:'#1a1e2e', accent:'#5ee6b0', panel:'#5ee6b0' },
+    { id:'bottom-wide', slot:'bottom', name:'Oversized Warmup Pants', price:52, desc:'A relaxed oversized fit with room to move.', style:'wide', main:'#333a5c', light:'#424b73', dark:'#232842', accent:'#b79cff', panel:'#232842' },
+    { id:'bottom-shorts-block', slot:'bottom', name:'Colour Block Shorts Set', price:78, desc:'Coral and navy shorts layered over full leggings.', style:'shorts', pattern:'colorblock', main:'#9c3d33', light:'#b8503f', dark:'#6e2a23', accent:'#f3f5ff', panel:'#1e2854' },
+    { id:'bottom-compression', slot:'bottom', name:'Contour Compression Tights', price:95, desc:'Full length compression tights with cyan contour seams.', style:'compression', pattern:'contour', main:'#1b1f31', light:'#282e45', dark:'#121522', accent:'#3fd8e8', panel:'#22305e' },
+    { id:'bottom-retro-snap', slot:'bottom', name:'Retro Snap Track Pants', price:120, desc:'Old school track pants with snap buttons down the leg.', style:'track', pattern:'retro', main:'#472a5e', light:'#573873', dark:'#331d45', accent:'#e8dcc8', panel:'#ff9a7a' },
+    { id:'bottom-abstract-cargo', slot:'bottom', name:'Abstract Cargo Joggers', price:150, desc:'Cargo joggers in a soft indigo and teal abstract print.', style:'cargo', pattern:'abstract', main:'#2a3358', light:'#37426e', dark:'#1d2440', accent:'#3fd8e8', panel:'#146b5c', accent2:'#5d42ad' },
+    { id:'bottom-chevron-tech', slot:'bottom', name:'Chevron Tech Pants', price:175, desc:'Tech pants with chevron panels at the shin.', style:'tech', pattern:'chevron', main:'#1e2438', light:'#2a324c', dark:'#141826', accent:'#5ee6b0', panel:'#14506b' },
+    { id:'bottom-circuit', slot:'bottom', name:'Circuit Tech Pants', price:215, desc:'Circuit traces running the length of each leg.', style:'tech', pattern:'circuit', main:'#161c38', light:'#20284c', dark:'#0f1327', accent:'#3fd8e8', panel:'#5ee6b0' },
+    { id:'bottom-reflective', slot:'bottom', name:'Night Reflective Joggers', price:265, desc:'Graphite joggers with silver reflective calf bands.', style:'joggers', pattern:'reflective', main:'#232838', light:'#313850', dark:'#161a26', accent:'#3fd8e8', panel:'#c9d4e8' },
+    { id:'bottom-gradient', slot:'bottom', name:'Aurora Gradient Track Pants', price:340, desc:'Violet at the waist fading to deep cyan at the cuff.', style:'track', pattern:'gradient', main:'#3c2a72', light:'#4c3790', dark:'#2a1e54', accent:'#7fe6f2', panel:'#0f5064' },
+    { id:'bottom-summit', slot:'bottom', name:'Summit Tech Pants', price:680, desc:'Matching chase pants with a dawn ridge line at the shin.', style:'tech', pattern:'peaks', main:'#221c4c', light:'#2e2666', dark:'#171338', accent:'#ff9a7a', panel:'#141a3e', accent2:'#cfd9ff' },
+
+    { id:'shoes-slate', slot:'shoes', name:'Slate Trainers', price:14, desc:'Simple slate trainers with a coral sole line.', style:'trainer', main:'#3a4356', light:'#4a556c', dark:'#272e3d', accent:'#ff9a7a', panel:'#272e3d' },
+    { id:'shoes-knit-mint', slot:'shoes', name:'Mint Knit Runners', price:32, desc:'A woven knit upper in deep mint.', style:'knit', main:'#176b57', light:'#1f8a6e', dark:'#0f4a3c', accent:'#b8f4da', panel:'#0f4a3c' },
+    { id:'shoes-slipon', slot:'shoes', name:'Indigo Slip On Trainers', price:48, desc:'No laces, just a stretch collar and a pull tab.', style:'slipon', main:'#2c3a78', light:'#3a4c96', dark:'#1e2854', accent:'#3fd8e8', panel:'#1e2854' },
+    { id:'shoes-court-white', slot:'shoes', name:'Classic Court Whites', price:68, desc:'Clean court shoes with a toe cap and navy stripe.', style:'court', main:'#dde2f2', light:'#f2f4fc', dark:'#a9b2d2', accent:'#24315e', panel:'#b8503f' },
+    { id:'shoes-trail', slot:'shoes', name:'Trail Grip Shoes', price:88, desc:'Lugged soles and a reinforced toe for rough ground.', style:'trail', main:'#33504a', light:'#40665e', dark:'#223833', accent:'#5ee6b0', panel:'#1b1f31' },
+    { id:'shoes-chunky', slot:'shoes', name:'Chunky Retro Trainers', price:115, desc:'A big sculpted sole in cream, violet and cyan.', style:'chunky', main:'#d8d2c2', light:'#efe9da', dark:'#a89f88', accent:'#5d42ad', panel:'#17748e' },
+    { id:'shoes-hightop-cyan', slot:'shoes', name:'Cyan High Tops', price:145, desc:'Padded high tops with an ankle strap.', style:'hightop', main:'#14506b', light:'#1b688a', dark:'#0d3749', accent:'#3fd8e8', panel:'#0d3749' },
+    { id:'shoes-racer-coral', slot:'shoes', name:'Coral Plate Racers', price:180, desc:'A curved racing plate under a light coral upper.', style:'racer', main:'#a8442f', light:'#c4563a', dark:'#752d1f', accent:'#ffd2c2', panel:'#1b1f31' },
+    { id:'shoes-knit-prism', slot:'shoes', name:'Violet Knit Racers', price:210, desc:'Violet knit with cyan threads woven through.', style:'knit', pattern:'prism', main:'#46307e', light:'#573d99', dark:'#31205c', accent:'#3fd8e8', panel:'#17748e' },
+    { id:'shoes-reflective', slot:'shoes', name:'Night Reflective Runners', price:250, desc:'Graphite runners that flash silver at night.', style:'trainer', pattern:'reflective', main:'#232838', light:'#313850', dark:'#161a26', accent:'#c9d4e8', panel:'#3fd8e8' },
+    { id:'shoes-court-prism', slot:'shoes', name:'Prism Court Shoes', price:300, desc:'Court shoes split into cyan, violet and coral facets.', style:'court', pattern:'prism', main:'#24315e', light:'#303f78', dark:'#182144', accent:'#3fd8e8', panel:'#5d42ad', accent2:'#b8503f' },
+    { id:'shoes-hightop-retro', slot:'shoes', name:'Heritage High Tops', price:360, desc:'Cream high tops with navy and coral retro bands.', style:'hightop', pattern:'retro', main:'#d8d2c2', light:'#efe9da', dark:'#a89f88', accent:'#b8503f', panel:'#24315e' },
+    { id:'shoes-racer-carbon', slot:'shoes', name:'Midnight Carbon Racers', price:480, desc:'A midnight racer with a visible carbon style plate.', style:'racer', pattern:'circuit', main:'#161c38', light:'#20284c', dark:'#0f1327', accent:'#3fd8e8', panel:'#5ee6b0' },
+    { id:'shoes-aurora', slot:'shoes', name:'Aurora Chase Racers', price:790, desc:'The chase racers. Violet, cyan and mint in one gradient.', style:'racer', pattern:'gradient', main:'#46307e', light:'#5d42ad', dark:'#2a1e54', accent:'#5ee6b0', panel:'#17748e' },
+
+    { id:'hat-headband', slot:'hat', name:'Cyan Headband', price:12, desc:'A wide training headband with a pulse line.', style:'headband', main:'#14506b', light:'#1b688a', dark:'#0d3749', accent:'#3fd8e8' },
+    { id:'hat-visor', slot:'hat', name:'Mint Running Visor', price:24, desc:'An open top visor for hot runs.', style:'visor', main:'#176b57', light:'#1f8a6e', dark:'#0f4a3c', accent:'#b8f4da' },
+    { id:'hat-skullcap', slot:'hat', name:'Graphite Skull Cap', price:38, desc:'A close thermal cap for cold morning sessions.', style:'skullcap', main:'#2b3049', light:'#3a4060', dark:'#1b1f31', accent:'#3fd8e8' },
+    { id:'hat-trucker', slot:'hat', name:'Mesh Trucker Cap', price:58, desc:'A foam front with breathable mesh behind.', style:'trucker', main:'#24315e', light:'#303f78', dark:'#182144', accent:'#ff9a7a' },
+    { id:'hat-snapback', slot:'hat', name:'Violet Snapback', price:82, desc:'A flat brim snapback with a woven ring.', style:'snapback', main:'#46307e', light:'#573d99', dark:'#31205c', accent:'#3fd8e8' },
+    { id:'hat-bucket', slot:'hat', name:'Teal Bucket Hat', price:108, desc:'A relaxed bucket hat with a stitched brim.', style:'bucket', main:'#135263', light:'#1a6a80', dark:'#0c3945', accent:'#5ee6b0' },
+    { id:'hat-pom', slot:'hat', name:'Coral Pom Beanie', price:135, desc:'A ribbed beanie with a coral pom on top.', style:'pom', main:'#7a3428', light:'#9c4636', dark:'#57241b', accent:'#ff9a7a' },
+    { id:'hat-reflective', slot:'hat', name:'Night Reflective Cap', price:185, desc:'Graphite cap with a silver reflective brim edge.', style:'cap', pattern:'reflective', main:'#232838', light:'#313850', dark:'#161a26', accent:'#c9d4e8' },
+    { id:'hat-retro-five', slot:'hat', name:'Heritage Five Panel', price:260, desc:'Cream five panel with navy and coral bands.', style:'fivepanel', pattern:'retro', main:'#d8d2c2', light:'#efe9da', dark:'#a89f88', accent:'#b8503f', panel:'#24315e' },
+    { id:'hat-aurora', slot:'hat', name:'Aurora Cap', price:420, desc:'A violet cap fading into cyan with tiny stars.', style:'cap', pattern:'gradient', main:'#46307e', light:'#573d99', dark:'#2a1e54', accent:'#5ee6b0', panel:'#17748e' },
+
+    { id:'glasses-round', slot:'glasses', name:'Round Study Frames', price:28, desc:'Round frames for reading and review days.', style:'round', main:'#2b3049', accent:'#3fd8e8' },
+    { id:'glasses-square', slot:'glasses', name:'Bold Square Frames', price:55, desc:'Strong square frames in deep indigo.', style:'square', main:'#24315e', accent:'#b79cff' },
+    { id:'glasses-classic', slot:'glasses', name:'Classic Dark Shades', price:85, desc:'Timeless dark shades with cyan temple tips.', style:'classic', main:'#1b2036', accent:'#3fd8e8' },
+    { id:'glasses-rimless', slot:'glasses', name:'Rimless Focus Frames', price:120, desc:'Barely there frames with a slim bridge.', style:'rimless', main:'#8d97ba', accent:'#bdf3fa' },
+    { id:'glasses-shield', slot:'glasses', name:'Cyan Shield Shades', price:165, desc:'One wraparound shield lens for race day.', style:'shield', main:'#1b7d99', accent:'#5ee6b0' },
+    { id:'glasses-teardrop', slot:'glasses', name:'Teardrop Shades', price:210, desc:'Slim metal teardrops with violet lenses.', style:'teardrop', main:'#5d42ad', accent:'#c9d4e8' },
+    { id:'glasses-prism', slot:'glasses', name:'Prism Shield', price:320, desc:'A shield lens split into cyan, violet and coral.', style:'shield', pattern:'prism', main:'#1b7d99', accent:'#b79cff', panel:'#b8503f' },
+    { id:'glasses-aurora', slot:'glasses', name:'Aurora Shades', price:450, desc:'Mirrored aurora lenses in violet, cyan and mint.', style:'sport', pattern:'gradient', main:'#5d42ad', accent:'#5ee6b0', panel:'#17748e' },
+
+    { id:'bag-drawstring', slot:'bag', name:'Drawstring Gym Sack', price:30, desc:'A light sack for shoes and a towel.', style:'drawstring', main:'#24315e', light:'#303f78', dark:'#182144', accent:'#3fd8e8' },
+    { id:'bag-tote', slot:'bag', name:'Canvas Training Tote', price:55, desc:'A sturdy tote parked by your feet.', style:'tote', main:'#3a4a6b', light:'#4a5d84', dark:'#28354f', accent:'#ff9a7a' },
+    { id:'bag-belt', slot:'bag', name:'Running Belt Bag', price:80, desc:'Keys and cards riding at the waist.', style:'belt', main:'#14506b', light:'#1b688a', dark:'#0d3749', accent:'#5ee6b0' },
+    { id:'bag-shoe', slot:'bag', name:'Shoe Carry Bag', price:105, desc:'A vented case that keeps trainers separate.', style:'shoebag', main:'#2b3049', light:'#3a4060', dark:'#1b1f31', accent:'#3fd8e8' },
+    { id:'bag-abstract-pack', slot:'bag', name:'Abstract Print Backpack', price:145, desc:'The training backpack in an indigo abstract print.', style:'backpack', pattern:'abstract', main:'#2a3358', light:'#37426e', dark:'#1d2440', accent:'#5ee6b0', panel:'#146b5c' },
+    { id:'bag-rolltop', slot:'bag', name:'Roll Top Pack', price:195, desc:'A tall roll top with a front zip and bottle pocket.', style:'rolltop', main:'#135263', light:'#1a6a80', dark:'#0c3945', accent:'#ff9a7a' },
+    { id:'bag-duffel-retro', slot:'bag', name:'Heritage Duffel', price:275, desc:'A cream duffel with navy and coral retro stripes.', style:'duffel', pattern:'retro', main:'#c9c0aa', light:'#e2dbc8', dark:'#8f856c', accent:'#b8503f', panel:'#24315e' },
+    { id:'bag-expedition', slot:'bag', name:'Summit Expedition Pack', price:480, desc:'A big technical pack with straps, lid and ridge print.', style:'expedition', main:'#2a2358', light:'#383073', dark:'#1c1742', accent:'#ff9a7a', panel:'#141a3e' },
+
+    { id:'accessory-none', slot:'accessory', name:'No Accessory', price:0, desc:'Nothing extra today.', style:'none' },
+    { id:'accessory-wristbands', slot:'accessory', name:'Training Wristbands', price:12, desc:'Cyan wristbands on both wrists.', style:'wristbands', main:'#14506b', accent:'#3fd8e8' },
+    { id:'accessory-bottle', slot:'accessory', name:'Steel Training Bottle', price:25, desc:'A tall steel bottle waiting by your foot.', style:'bottle', main:'#17748e', accent:'#5ee6b0' },
+    { id:'accessory-towel', slot:'accessory', name:'Shoulder Towel', price:40, desc:'A mint gym towel over one shoulder.', style:'towel', main:'#2a8a72', accent:'#b8f4da' },
+    { id:'accessory-rope', slot:'accessory', name:'Speed Jump Rope', price:65, desc:'A coiled speed rope ready for intervals.', style:'rope', main:'#b8503f', accent:'#3fd8e8' },
+    { id:'accessory-armband', slot:'accessory', name:'Phone Armband', price:90, desc:'A secure armband with a glowing screen.', style:'armband', main:'#1b1f31', accent:'#3fd8e8' },
+    { id:'accessory-gloves', slot:'accessory', name:'Training Gloves', price:120, desc:'Padded lifting gloves with wrist wraps.', style:'gloves', main:'#232838', accent:'#ff9a7a' },
+    { id:'accessory-stopwatch', slot:'accessory', name:'Coach Stopwatch', price:160, desc:'A stopwatch on a lanyard, ready to time sets.', style:'stopwatch', main:'#24315e', accent:'#5ee6b0' },
+    { id:'accessory-watch', slot:'accessory', name:'Training Watch', price:230, desc:'Heart rate, pace and streaks on one bright face.', style:'watch', main:'#141a2e', accent:'#5ee6b0' },
+    { id:'accessory-headphones', slot:'accessory', name:'Focus Headphones', price:340, desc:'Over ear headphones for deep study and warmups.', style:'headphones', main:'#1d2450', accent:'#b79cff' },
+
+    { id:'bg-court', slot:'background', name:'Midnight Court', price:65, desc:'An indoor court with a hoop and polished lines.', art:'court' },
+    { id:'bg-library', slot:'background', name:'Study Library', price:95, desc:'Tall shelves and a quiet lamp glow.', art:'library' },
+    { id:'bg-pool', slot:'background', name:'Aquatic Center', price:135, desc:'Lane ropes and bright water after hours.', art:'pool' },
+    { id:'bg-climb', slot:'background', name:'Climbing Wall', price:175, desc:'A bouldering wall dotted with colourful holds.', art:'climb' },
+    { id:'bg-trail', slot:'background', name:'Forest Trail Dawn', price:220, desc:'Pines, mist and first light on the trail.', art:'trail' },
+    { id:'bg-tunnel', slot:'background', name:'Stadium Tunnel', price:285, desc:'Light bars leading out to the field.', art:'tunnel' },
+    { id:'bg-river', slot:'background', name:'River Lights', price:370, desc:'A stone arch bridge and lights on the water.', art:'river' },
+    { id:'bg-aurora', slot:'background', name:'Aurora Field', price:520, desc:'Violet and mint aurora over a quiet field.', art:'aurora' },
+
+    { id:'frame-none', slot:'frame', name:'No Frame', price:0, desc:'A clean portrait edge.', art:'none' },
+    { id:'frame-cyan', slot:'frame', name:'Cyan Line Frame', price:35, desc:'A slim cyan line around the portrait.', art:'line', colors:['#3fd8e8'] },
+    { id:'frame-track', slot:'frame', name:'Track Lane Frame', price:75, desc:'Lane lines and tick marks around the edge.', art:'track', colors:['#ff9a7a','#f3f5ff'] },
+    { id:'frame-corners', slot:'frame', name:'Violet Corner Frame', price:120, desc:'Bold violet corners, open in the middle.', art:'corners', colors:['#b79cff','#3fd8e8'] },
+    { id:'frame-circuit', slot:'frame', name:'Circuit Frame', price:180, desc:'Circuit traces and nodes around the portrait.', art:'circuit', colors:['#3fd8e8','#5ee6b0'] },
+    { id:'frame-confetti', slot:'frame', name:'Confetti Frame', price:240, desc:'A celebration border in the quiz colours.', art:'confetti', colors:['#3fd8e8','#b79cff','#ff9a7a','#5ee6b0'] },
+    { id:'frame-prism', slot:'frame', name:'Prism Frame', price:340, desc:'Faceted cyan, violet and coral edges.', art:'prism', colors:['#3fd8e8','#b79cff','#ff9a7a'] },
+    { id:'frame-aura', slot:'frame', name:'Second Wind Aura Frame', price:650, desc:'The chase frame. Double light lines with rising stars.', art:'aura', colors:['#3fd8e8','#b79cff','#5ee6b0','#ff9a7a'] },
+
+    { id:'effect-ripple', slot:'effect', name:'Calm Ripple', price:35, desc:'Soft rings spreading from your feet.', art:'ripple', fx:'ripple', colors:['#3fd8e8','#7fe6f2','#5ee6b0'] },
+    { id:'effect-starfall', slot:'effect', name:'Starfall', price:70, desc:'Small stars drifting down on correct answers.', art:'starfall', fx:'starfall', colors:['#bdf3fa','#b79cff','#f3f5ff'] },
+    { id:'effect-orbs', slot:'effect', name:'XP Orbs', price:110, desc:'Glowing orbs rising as the XP lands.', art:'orbs', fx:'orbs', colors:['#b79cff','#3fd8e8','#5ee6b0'] },
+    { id:'effect-comet', slot:'effect', name:'Comet Trails', price:155, desc:'Comets streaking past with cyan tails.', art:'comet', fx:'comet', colors:['#3fd8e8','#bdf3fa','#b79cff'] },
+    { id:'effect-ribbons', slot:'effect', name:'Finish Ribbons', price:200, desc:'Ribbons streaming like a finish line tape.', art:'ribbons', fx:'ribbons', colors:['#ff9a7a','#3fd8e8','#5ee6b0','#b79cff'] },
+    { id:'effect-shockwave', slot:'effect', name:'Shockwave', price:245, desc:'One clean wave bursting outward.', art:'shockwave', fx:'shockwave', colors:['#3fd8e8','#b79cff','#f3f5ff'] },
+    { id:'effect-lightning', slot:'effect', name:'Night Lightning', price:300, desc:'Quick violet lightning at the edges.', art:'lightning', fx:'lightning', colors:['#b79cff','#7fe6f2','#f3f5ff'] },
+    { id:'effect-flame', slot:'effect', name:'Streak Flame', price:360, desc:'Coral flame currents that grow with the streak.', art:'flame', fx:'flame', colors:['#ff9a7a','#ff6b5e','#ffd2c2'] },
+    { id:'effect-fireworks', slot:'effect', name:'Finish Fireworks', price:430, desc:'Small fireworks in cyan, violet and coral.', art:'fireworks', fx:'fireworks', colors:['#3fd8e8','#b79cff','#ff9a7a','#5ee6b0'] },
+    { id:'effect-prism', slot:'effect', name:'Prism Shards', price:500, desc:'Light split into floating geometric shards.', art:'prism', fx:'prism', colors:['#3fd8e8','#b79cff','#ff9a7a','#5ee6b0'] },
+    { id:'effect-launch', slot:'effect', name:'Launch Trail', price:650, desc:'A rising launch trail with a ring of light.', art:'launch', fx:'launch', colors:['#5ee6b0','#3fd8e8','#f3f5ff'] },
+    { id:'effect-nebula', slot:'effect', name:'Nebula Second Wind', price:850, desc:'The chase effect. A whole nebula turning behind you.', art:'nebula', fx:'nebula', colors:['#b79cff','#3fd8e8','#ff8fc0','#5ee6b0'] },
+
+    { id:'theme-court', slot:'theme', name:'Indigo Court', price:95, desc:'Royal indigo with bright court cyan.', art:'court', swatch:['#0d1430','#4dc9ff','#ff9a7a','#b79cff'] },
+    { id:'theme-graphite', slot:'theme', name:'Graphite Cyan', price:140, desc:'Cool graphite lifted by one clear cyan.', art:'graphite', swatch:['#10131c','#3fd8e8','#c0c7e4','#5ee6b0'] },
+    { id:'theme-forest', slot:'theme', name:'Forest Night', price:185, desc:'Deep forest green with mint and sky.', art:'forest', swatch:['#081612','#5ee6b0','#7fe6f2','#ffb59c'] },
+    { id:'theme-glacier', slot:'theme', name:'Glacier', price:230, desc:'Pale glacier blue over a dark base.', art:'glacier', swatch:['#0a1424','#9be8ff','#6fc3ff','#b79cff'] },
+    { id:'theme-plum', slot:'theme', name:'Plum Pulse', price:285, desc:'Rich plum with a mint pulse.', art:'plum', swatch:['#160d24','#c99aff','#5ee6b0','#ff8fc0'] },
+    { id:'theme-rose', slot:'theme', name:'Rose Circuit', price:350, desc:'Rose and cyan circuits on near black plum.', art:'rose', swatch:['#170d1c','#ff8fc0','#3fd8e8','#b79cff'] },
+    { id:'theme-neon', slot:'theme', name:'Neon Track', price:460, desc:'Magenta and cyan stadium lights at full glow.', art:'neon', swatch:['#0d0a24','#ff7ae0','#3fd8e8','#5ee6b0'] }
   ];
+  /* Rarity is a price band, filled in here so the catalog above can
+     never disagree with it. Colours are for the shop UI; the name is
+     always there too, so meaning is never colour alone. */
+  var SHOP_RARITIES = [
+    { id:'starter', name:'Starter', color:'#c0c7e4' },
+    { id:'common', name:'Common', color:'#5ee6b0' },
+    { id:'rare', name:'Rare', color:'#3fd8e8' },
+    { id:'epic', name:'Epic', color:'#b79cff' },
+    { id:'legendary', name:'Legendary', color:'#ff8fc0' }
+  ];
+  var EFFECT_FX = {
+    spark:{ fx:'spark', colors:['#3fd8e8','#bdf3fa'] },
+    pulse:{ fx:'pulse', colors:['#5ee6b0','#3fd8e8'] },
+    rings:{ fx:'rings', colors:['#b79cff','#3fd8e8','#ff9a7a'] },
+    confetti:{ fx:'confetti', colors:['#3fd8e8','#b79cff','#ff9a7a','#5ee6b0','#ff8fc0'] },
+    aura:{ fx:'aura', colors:['#3fd8e8','#b79cff','#5ee6b0','#ff9a7a'] }
+  };
+  SHOP_ITEMS.forEach(function (item) {
+    item.rarity = item.price === 0 ? 'starter' : item.price <= 69 ? 'common'
+      : item.price <= 179 ? 'rare' : item.price <= 399 ? 'epic' : 'legendary';
+    /* Effects from the first catalog get the same fx and colors fields
+       the new ones carry, so the answer animation reads one shape. */
+    if (item.slot === 'effect' && !item.fx && EFFECT_FX[item.art]) {
+      item.fx = EFFECT_FX[item.art].fx;
+      item.colors = EFFECT_FX[item.art].colors.slice();
+    }
+  });
   var ITEM_BY_ID = {};
   SHOP_ITEMS.forEach(function (item) { ITEM_BY_ID[item.id] = item; });
   var DEFAULT_EQUIPPED = {
     top: 'top-tee', bottom: 'bottom-joggers', shoes: 'shoes-white',
     hat: 'hat-none', glasses: 'glasses-none', bag: 'bag-none',
-    background: 'bg-gym', effect: 'effect-spark', theme: 'theme-midnight'
+    accessory: 'accessory-none', background: 'bg-gym', frame: 'frame-none',
+    effect: 'effect-spark', theme: 'theme-midnight'
   };
   function freeItemIds() {
     return SHOP_ITEMS.filter(function (i) { return i.price === 0; })
@@ -285,6 +453,304 @@
     return { ok: true, equipped: true, item: item };
   }
 
+
+  /* ================= coin rewards and power-ups =================
+     Direct coins sit on top of the 5 spendable XP = 1 coin exchange:
+       - 2 coins for every correct answer;
+       - streak milestones: +5 at a streak of 5, +10 at 10, and +10
+         at 20, 30, 40, and every 10 after that;
+       - finishing a round of 5 or more: 2 + 1 per full 5 questions
+         (Quick 10 = 4, 30 questions = 8, 90 = 20);
+       - a perfect round of 5 or more adds half the round length,
+         rounded down (Quick 10 = 5, 30 = 15, 90 = 45).
+     Rounds under 5 questions get no finishing or perfect bonus, so a
+     one-question retry cannot be farmed for round bonuses.
+
+     Power-ups are original, deterministic study helpers. There is no
+     timer, no opponent, and nothing random about what you earn or can
+     buy. The only shuffle involved is which wrong choices an
+     elimination power-up removes, and it can never remove the correct
+     one. High Rep Challenge never stakes anything you own: a wrong
+     answer pays 0 XP and 0 coins for that question and uses the
+     power-up up, and your coin and XP balances never go down.
+
+     Stacking rules, enforced when a power-up is activated:
+       - one XP multiplier at a time. Double XP, High Rep Challenge,
+         and XP Boost cannot be armed together, so triple XP can never
+         be doubled or boosted on top of itself;
+       - Coin Rush is coins, not an XP multiplier, so it may run
+         alongside any one multiplier;
+       - one elimination per question. Clear One and Narrow It Down
+         cannot be combined to leave only the correct answer;
+       - Streak Shield and Second Chance may both be armed. Second
+         Chance catches the first wrong attempt, so it goes first; the
+         Shield only matters if the final answer is still wrong;
+       - an already-armed power-up cannot be armed again, so counts are
+         never spent twice on the same effect. */
+  var COINS_PER_CORRECT = 2;
+  var CHALLENGE_BONUS_COINS = 10;
+  var COIN_RUSH_COINS = 3;        // extra coins per correct answer ...
+  var COIN_RUSH_CORRECT = 5;      // ... for the next 5 correct answers (15 max)
+  var XP_BOOST_QUESTIONS = 5;     // +50% XP, rounded up, for 5 answered questions
+
+  var POWER_UPS = [
+    { id: 'double-xp', name: 'Double XP', price: 15, icon: 'double',
+      short: '2x XP, next question',
+      desc: 'Doubles the XP from your next answered question, right or wrong.',
+      earned: 'Reach a streak of 15.' },
+    { id: 'high-rep-challenge', name: 'High Rep Challenge', price: 20, icon: 'challenge',
+      short: '3x XP + 10 coins if right',
+      desc: 'Next question: right pays triple XP plus 10 bonus coins. Wrong pays 0 XP and 0 coins for that question and uses the challenge up. You never stake or lose coins or XP you already own.',
+      earned: 'Finish a round of 30 or more at 80% or better.' },
+    { id: 'narrow-it-down', name: 'Narrow It Down', price: 20, icon: 'narrow',
+      short: 'Removes 2 wrong choices',
+      desc: 'Removes exactly two wrong choices from this question. It can never remove the correct one.',
+      earned: 'Reach a streak of 30, and every 10 after that.' },
+    { id: 'clear-one', name: 'Clear One', price: 12, icon: 'clear',
+      short: 'Removes 1 wrong choice',
+      desc: 'Removes one wrong choice from this question.',
+      earned: 'Reach a streak of 5.' },
+    { id: 'streak-shield', name: 'Streak Shield', price: 18, icon: 'shield',
+      short: 'One wrong keeps your streak',
+      desc: 'Stays armed until a final wrong answer would end a streak, then keeps that streak instead.',
+      earned: 'Reach a streak of 10.' },
+    { id: 'second-chance', name: 'Second Chance', price: 25, icon: 'second',
+      short: 'Retry one wrong attempt',
+      desc: 'Stays armed until a wrong attempt. That attempt is not recorded, the choice is crossed out, and you answer the same question again.',
+      earned: 'Reach a streak of 20.' },
+    { id: 'coin-rush', name: 'Coin Rush', price: 18, icon: 'rush',
+      short: '+3 coins, next 5 correct',
+      desc: 'Adds 3 extra coins to each of your next 5 correct answers, 15 coins at most. The shop price is above that maximum on purpose, so it can never be bought and farmed for a profit. Best earned.',
+      earned: 'Finish a perfect round of 10 or more.' },
+    { id: 'xp-boost', name: 'XP Boost', price: 30, icon: 'boost',
+      short: '+50% XP, next 5 questions',
+      desc: 'Adds 50% XP, rounded up, to your next 5 answered questions.',
+      earned: 'Finish a perfect round of 30 or more.' }
+  ];
+  var POWER_UP_BY_ID = {};
+  POWER_UPS.forEach(function (u) { POWER_UP_BY_ID[u.id] = u; });
+  /* Given once, when a save has no powerUps field at all: a brand new
+     save, an older save, or an older backup code. A save that already
+     carries the field keeps its counts exactly, including all zeroes,
+     so the starter set is never re-granted. */
+  var STARTER_POWER_UPS = {
+    'double-xp': 2, 'high-rep-challenge': 1, 'narrow-it-down': 1,
+    'clear-one': 2, 'streak-shield': 1, 'second-chance': 1,
+    'coin-rush': 1, 'xp-boost': 1
+  };
+  function defaultActiveEffects() {
+    return {
+      doubleXP: false, challenge: false, streakShield: false,
+      secondChance: false, coinRushCorrectLeft: 0, xpBoostQuestionsLeft: 0
+    };
+  }
+  function sanitizePowerUps(raw, fieldPresent) {
+    var out = {};
+    POWER_UPS.forEach(function (u) {
+      out[u.id] = fieldPresent
+        ? Math.min(999, int(raw && typeof raw === 'object' ? raw[u.id] : 0))
+        : STARTER_POWER_UPS[u.id];
+    });
+    return out;
+  }
+  function sanitizeActiveEffects(raw) {
+    var out = defaultActiveEffects();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    ['doubleXP', 'challenge', 'streakShield', 'secondChance'].forEach(function (k) {
+      out[k] = raw[k] === true;
+    });
+    /* One activation is the most that can ever be armed, so a damaged
+       or hand-edited count is capped at one activation's worth. */
+    out.coinRushCorrectLeft = Math.min(COIN_RUSH_CORRECT, int(raw.coinRushCorrectLeft));
+    out.xpBoostQuestionsLeft = Math.min(XP_BOOST_QUESTIONS, int(raw.xpBoostQuestionsLeft));
+    return out;
+  }
+  /* A save object that never passed through sanitizeSave (an old object
+     handed straight to applyAnswer, say) still migrates here. */
+  function ensurePowerUpState(save) {
+    if (!('powerUps' in save)) save.powerUps = sanitizePowerUps(null, false);
+    else save.powerUps = sanitizePowerUps(save.powerUps, true);
+    save.activeEffects = sanitizeActiveEffects(save.activeEffects);
+    if (typeof save.coins !== 'number' || !isFinite(save.coins)) save.coins = 0;
+    return save;
+  }
+  function grantPowerUp(save, id, count) {
+    if (!POWER_UP_BY_ID[id]) return null;
+    ensurePowerUpState(save);
+    save.powerUps[id] = Math.min(999, save.powerUps[id] + (count || 1));
+    return id;
+  }
+  function buyPowerUp(save, id) {
+    var item = POWER_UP_BY_ID[id];
+    if (!item) return { ok: false, reason: 'unknown' };
+    ensurePowerUpState(save);
+    if (int(save.coins) < item.price) {
+      return { ok: false, reason: 'coins', need: item.price - int(save.coins), item: item };
+    }
+    save.coins = int(save.coins) - item.price;
+    save.powerUps[id] = Math.min(999, save.powerUps[id] + 1);
+    return { ok: true, item: item, count: save.powerUps[id] };
+  }
+  function streakMilestoneCoins(streak) {
+    if (streak === 5) return 5;
+    if (streak >= 10 && streak % 10 === 0) return 10;
+    return 0;
+  }
+  function powerUpForStreak(streak) {
+    if (streak === 5) return 'clear-one';
+    if (streak === 10) return 'streak-shield';
+    if (streak === 15) return 'double-xp';
+    if (streak === 20) return 'second-chance';
+    if (streak >= 30 && streak % 10 === 0) return 'narrow-it-down';
+    return null;
+  }
+  /* Arm a power-up that rides in the save. Eliminations belong to one
+     question, so they go through useElimination instead. Reasons:
+     unknown, empty, question, active (already armed), conflict (an XP
+     multiplier is already running). Nothing is spent on a failure. */
+  function activatePowerUp(save, id) {
+    var item = POWER_UP_BY_ID[id];
+    if (!item) return { ok: false, reason: 'unknown' };
+    ensurePowerUpState(save);
+    if (id === 'clear-one' || id === 'narrow-it-down') {
+      return { ok: false, reason: 'question', item: item };
+    }
+    var a = save.activeEffects;
+    var armed = {
+      'double-xp': a.doubleXP, 'high-rep-challenge': a.challenge,
+      'streak-shield': a.streakShield, 'second-chance': a.secondChance,
+      'coin-rush': a.coinRushCorrectLeft > 0, 'xp-boost': a.xpBoostQuestionsLeft > 0
+    };
+    if (armed[id]) return { ok: false, reason: 'active', item: item };
+    var multiplierRunning = a.doubleXP || a.challenge || a.xpBoostQuestionsLeft > 0;
+    if ((id === 'double-xp' || id === 'high-rep-challenge' || id === 'xp-boost') &&
+        multiplierRunning) return { ok: false, reason: 'conflict', item: item };
+    if (save.powerUps[id] <= 0) return { ok: false, reason: 'empty', item: item };
+    save.powerUps[id] -= 1;
+    if (id === 'double-xp') a.doubleXP = true;
+    else if (id === 'high-rep-challenge') a.challenge = true;
+    else if (id === 'streak-shield') a.streakShield = true;
+    else if (id === 'second-chance') a.secondChance = true;
+    else if (id === 'coin-rush') a.coinRushCorrectLeft = COIN_RUSH_CORRECT;
+    else if (id === 'xp-boost') a.xpBoostQuestionsLeft = XP_BOOST_QUESTIONS;
+    return { ok: true, item: item, activeEffects: a };
+  }
+  /* Which displayed choices an elimination removes: wrong ones only,
+     never the correct index, never one already removed. Pure, with the
+     shuffle's rng injectable for tests. */
+  function eliminateWrongChoices(totalChoices, correctIndex, count, already, rng) {
+    var gone = Array.isArray(already) ? already : [];
+    var wrong = [];
+    for (var i = 0; i < int(totalChoices); i++) {
+      if (i !== correctIndex && gone.indexOf(i) < 0) wrong.push(i);
+    }
+    return shuffle(wrong, rng).slice(0, Math.min(int(count), wrong.length))
+      .sort(function (x, y) { return x - y; });
+  }
+  /* Spend Clear One or Narrow It Down on this question. One elimination
+     per question, so any already-removed choice refuses the second. */
+  function useElimination(save, id, totalChoices, correctIndex, already, rng, exclude) {
+    var item = POWER_UP_BY_ID[id];
+    if (!item || (id !== 'clear-one' && id !== 'narrow-it-down')) {
+      return { ok: false, reason: 'unknown' };
+    }
+    ensurePowerUpState(save);
+    if (Array.isArray(already) && already.length) {
+      return { ok: false, reason: 'conflict', item: item };
+    }
+    if (save.powerUps[id] <= 0) return { ok: false, reason: 'empty', item: item };
+    /* exclude is a choice already crossed out another way (a Second
+       Chance attempt), so an elimination is never wasted on it. */
+    var eliminated = eliminateWrongChoices(totalChoices, correctIndex,
+      id === 'narrow-it-down' ? 2 : 1, Array.isArray(exclude) ? exclude : [], rng);
+    if (!eliminated.length) return { ok: false, reason: 'none', item: item };
+    save.powerUps[id] -= 1;
+    return { ok: true, item: item, eliminated: eliminated };
+  }
+  /* Second Chance, checked before an answer is recorded. A wrong
+     attempt while armed, once per question, is caught: the power-up is
+     used up and the caller records nothing at all for that attempt, so
+     XP, coins, streaks, totals, the missed list, and any armed
+     multiplier are all exactly as they were. */
+  function consumeSecondChance(save, correct, alreadyUsedThisQuestion) {
+    ensurePowerUpState(save);
+    if (correct || alreadyUsedThisQuestion || !save.activeEffects.secondChance) {
+      return { secondChance: false };
+    }
+    save.activeEffects.secondChance = false;
+    return { secondChance: true };
+  }
+  /* Round-end rewards, granted once by the caller when a run finishes.
+     Returns the breakdown so the results screen can show its working. */
+  function finishRoundRewards(save, score, total) {
+    ensurePowerUpState(save);
+    total = int(total); score = Math.min(total, int(score));
+    var finishCoins = total >= 5 ? 2 + Math.floor(total / 5) : 0;
+    var perfect = total > 0 && score === total;
+    var perfectCoins = perfect && total >= 5 ? Math.floor(total / 2) : 0;
+    var earned = [];
+    if (perfect && total >= 10) earned.push(grantPowerUp(save, 'coin-rush'));
+    if (perfect && total >= 30) earned.push(grantPowerUp(save, 'xp-boost'));
+    if (total >= 30 && score / total >= 0.8) earned.push(grantPowerUp(save, 'high-rep-challenge'));
+    save.coins = int(save.coins) + finishCoins + perfectCoins;
+    return {
+      coins: finishCoins + perfectCoins, finishCoins: finishCoins,
+      perfectCoins: perfectCoins, perfect: perfect,
+      powerUpsEarned: earned.filter(Boolean)
+    };
+  }
+  /* Shop browsing, pure so the filters can be tested without a page.
+     Category is a slot id or 'all'; rarity a rarity id or 'all';
+     ownership 'all', 'owned', or 'unowned'; sort 'price-low',
+     'price-high', 'rarity' (Legendary first), or 'name'. */
+  function filterShopItems(items, view, ownedItems) {
+    view = view || {};
+    var owned = {};
+    (Array.isArray(ownedItems) ? ownedItems : []).forEach(function (id) { owned[id] = true; });
+    var rank = {};
+    SHOP_RARITIES.forEach(function (r, i) { rank[r.id] = i; });
+    var out = (Array.isArray(items) ? items : []).filter(function (item) {
+      if (view.category && view.category !== 'all' && item.slot !== view.category) return false;
+      if (view.rarity && view.rarity !== 'all' && item.rarity !== view.rarity) return false;
+      if (view.ownership === 'owned' && !owned[item.id]) return false;
+      if (view.ownership === 'unowned' && owned[item.id]) return false;
+      return true;
+    });
+    var byName = function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; };
+    out.sort(function (a, b) {
+      if (view.sort === 'price-high') return b.price - a.price || byName(a, b);
+      if (view.sort === 'rarity') {
+        return (rank[b.rarity] || 0) - (rank[a.rarity] || 0) || b.price - a.price || byName(a, b);
+      }
+      if (view.sort === 'name') return byName(a, b);
+      return a.price - b.price || byName(a, b);
+    });
+    return out;
+  }
+  /* The 17 answer effects, one animation family each. The browser
+     engine below reads this table plus the item's own fx and colors, so
+     shape, motion, and colour all differ per effect. Kept in the pure
+     half so a test can prove every catalog effect has a family. */
+  var EFFECT_ANIMATIONS = {
+    spark:      { count: 18, label: 'short cyan streaks bursting outward' },
+    pulse:      { count: 5,  label: 'heart rate pulse lines sweeping across' },
+    rings:      { count: 4,  label: 'concentric orbit rings opening up' },
+    confetti:   { count: 30, label: 'confetti rectangles falling and spinning' },
+    aura:       { count: 10, label: 'soft columns of light rising' },
+    ripple:     { count: 4,  label: 'flat ellipses spreading like water' },
+    starfall:   { count: 20, label: 'small stars drifting down' },
+    orbs:       { count: 14, label: 'glowing orbs floating up' },
+    comet:      { count: 8,  label: 'comets streaking diagonally with tails' },
+    ribbons:    { count: 7,  label: 'finish ribbons streaming sideways' },
+    shockwave:  { count: 16, label: 'one fast wave with flying shards' },
+    lightning:  { count: 6,  label: 'jagged bolts flashing at the edges' },
+    flame:      { count: 16, label: 'coral flames flickering upward' },
+    fireworks:  { count: 36, label: 'three firework bursts' },
+    prism:      { count: 14, label: 'geometric shards turning in the light' },
+    launch:     { count: 20, label: 'a trail launching straight up' },
+    nebula:     { count: 18, label: 'a swirling nebula with stars' }
+  };
+
   /* ================= save shape ================= */
   function defaultSave() {
     return {
@@ -299,7 +765,9 @@
       spendableXP: 0,                       // XP not yet exchanged for coins
       coins: 0,
       ownedItems: freeItemIds(),
-      equipped: Object.assign({}, DEFAULT_EQUIPPED)
+      equipped: Object.assign({}, DEFAULT_EQUIPPED),
+      powerUps: sanitizePowerUps(null, false),   // consumable counts, starter set included
+      activeEffects: defaultActiveEffects()      // armed boosts, so they survive a reload
     };
   }
 
@@ -384,6 +852,13 @@
             s.ownedItems.indexOf(id) >= 0) s.equipped[slot] = id;
       });
     }
+    /* Power-ups. Field presence is the whole migration: no powerUps
+       field means a save or backup from before they existed, so it gets
+       the starter set once. A field that is there, even all zeroes or
+       damaged, is kept as counts and never topped back up. Armed boosts
+       ride along too, capped at one activation each. */
+    s.powerUps = sanitizePowerUps(raw.powerUps, 'powerUps' in raw);
+    s.activeEffects = sanitizeActiveEffects(raw.activeEffects);
     Object.keys(raw).forEach(function (k) {
       if (!(k in s) && k !== '__proto__' && k !== 'constructor' && k !== 'prototype' &&
           typeof raw[k] !== 'function' && raw[k] !== undefined) {
@@ -393,22 +868,67 @@
     return s;
   }
 
+  /* Record one final answer: XP, direct coins, streaks, milestones,
+     and whatever power-ups are armed. A Second Chance attempt never
+     reaches here (see consumeSecondChance), so everything here is
+     final. Exactly one XP multiplier can apply to a question: the
+     activation rules keep them from being armed together, and if a
+     hand-edited save arms more than one anyway, the challenge goes
+     first, then Double XP, then XP Boost, and only the one that applied
+     is used up. Coin Rush may add its coins alongside any of them.
+     Balances only ever go up here: even a failed High Rep Challenge
+     pays 0 for the question rather than taking anything away. */
   function applyAnswer(save, correct, questionId, today) {
     updateDailyStreak(save, today);
-    var bonus = 0, xp;
+    ensurePowerUpState(save);
+    var a = save.activeEffects;
+    var bonus = 0, baseXP, shieldUsed = false;
     if (correct) {
       save.currentStreak += 1;
       save.bestStreak = Math.max(save.bestStreak, save.currentStreak);
       bonus = streakBonus(save.currentStreak);
-      xp = XP_CORRECT + bonus;
+      baseXP = XP_CORRECT + bonus;
       save.totalCorrect += 1;
       save.missedIds = save.missedIds.filter(function (id) { return id !== questionId; });
     } else {
-      save.currentStreak = 0;
-      xp = XP_WRONG;
+      if (a.streakShield && save.currentStreak > 0) {
+        a.streakShield = false;   // the shield is spent, the streak stands
+        shieldUsed = true;
+      } else {
+        save.currentStreak = 0;
+      }
+      baseXP = XP_WRONG;
       if (questionId && save.missedIds.indexOf(questionId) < 0) save.missedIds.push(questionId);
     }
     save.totalAnswered += 1;
+
+    var multiplier = null, xp = baseXP, challengeCoins = 0;
+    if (a.challenge) {
+      a.challenge = false;
+      multiplier = 'high-rep-challenge';
+      xp = correct ? baseXP * 3 : 0;
+      challengeCoins = correct ? CHALLENGE_BONUS_COINS : 0;
+    } else if (a.doubleXP) {
+      a.doubleXP = false;
+      multiplier = 'double-xp';
+      xp = baseXP * 2;
+    } else if (a.xpBoostQuestionsLeft > 0) {
+      a.xpBoostQuestionsLeft -= 1;
+      multiplier = 'xp-boost';
+      xp = Math.ceil(baseXP * 1.5);
+    }
+
+    var milestoneCoins = correct ? streakMilestoneCoins(save.currentStreak) : 0;
+    var rushCoins = 0;
+    if (correct && a.coinRushCorrectLeft > 0) {
+      a.coinRushCorrectLeft -= 1;
+      rushCoins = COIN_RUSH_COINS;
+    }
+    var coins = correct
+      ? COINS_PER_CORRECT + milestoneCoins + rushCoins + challengeCoins : 0;
+    var earnedId = correct ? powerUpForStreak(save.currentStreak) : null;
+    if (earnedId) grantPowerUp(save, earnedId);
+
     /* A save object that predates the shop and never passed through
        sanitizeSave still gets the migration here, before this answer. */
     if (typeof save.spendableXP !== 'number' || !isFinite(save.spendableXP)) {
@@ -416,7 +936,13 @@
     }
     save.lifetimeXP += xp;
     save.spendableXP += xp;
-    return { xp: xp, bonus: bonus, streak: save.currentStreak };
+    save.coins = int(save.coins) + coins;
+    return {
+      xp: xp, baseXP: baseXP, bonus: bonus, streak: save.currentStreak,
+      coins: coins, milestoneCoins: milestoneCoins, rushCoins: rushCoins,
+      challengeCoins: challengeCoins, multiplier: multiplier,
+      shieldUsed: shieldUsed, powerUpEarned: earnedId
+    };
   }
 
   /* questionSet is optional and last, so older calls still work. A run
@@ -645,18 +1171,571 @@
 
   var svgUid = 0;
 
+  /* ---------- expanded catalog art ----------
+     Prints are drawn inside a clip of the garment itself, so a pattern
+     can never spill past a seam. All of it is original geometry. */
+  function starPath(x, y, r){
+    return 'M'+x+' '+(y-r)+' L'+(x+r*.28)+' '+(y-r*.28)+' L'+(x+r)+' '+y+' L'+(x+r*.28)+' '+(y+r*.28)+
+      ' L'+x+' '+(y+r)+' L'+(x-r*.28)+' '+(y+r*.28)+' L'+(x-r)+' '+y+' L'+(x-r*.28)+' '+(y-r*.28)+' Z';
+  }
+  function blobPath(x, y, w, h){
+    return 'M'+x+' '+y+' C'+(x+w*.3)+' '+(y-h)+' '+(x+w)+' '+(y-h*.6)+' '+(x+w)+' '+y+
+      ' C'+(x+w)+' '+(y+h*.7)+' '+(x+w*.4)+' '+(y+h)+' '+x+' '+(y+h*.5)+
+      ' C'+(x-w*.25)+' '+(y+h*.2)+' '+(x-w*.2)+' '+(y-h*.3)+' '+x+' '+y+' Z';
+  }
+  function circuitTraces(c, rows){
+    var s = '<g fill="none" stroke="'+c.accent+'" stroke-width="2" opacity=".85">';
+    rows.forEach(function(r){ s += '<path d="'+r+'"/>'; });
+    return s + '</g>';
+  }
+  function torsoPattern(c, u){
+    var p = c.pattern, panel = c.panel || c.accent, a2 = c.accent2 || c.dark;
+    if(!p) return '';
+    if(p==='stripes') return '<path d="M78 164 H242 V174 H78 Z" fill="'+c.accent+'"/>'+
+      '<path d="M78 180 H242 V186 H78 Z" fill="'+panel+'"/>'+
+      '<path d="M78 192 H242 V198 H78 Z" fill="'+c.accent+'" opacity=".7"/>';
+    if(p==='colorblock') return '<path d="M78 196 C120 184 200 184 242 196 V262 H78 Z" fill="'+panel+'"/>'+
+      '<path d="M78 196 C120 184 200 184 242 196" fill="none" stroke="'+c.accent+'" stroke-width="4"/>';
+    if(p==='mesh'){
+      var dots='';
+      for(var y=132;y<248;y+=9){ for(var x=123;x<142;x+=7){
+        dots+='<circle cx="'+x+'" cy="'+y+'" r="1.8" fill="'+c.accent+'" opacity=".8"/>'+
+              '<circle cx="'+(320-x)+'" cy="'+y+'" r="1.8" fill="'+c.accent+'" opacity=".8"/>'; } }
+      return '<path d="M98 112 L144 122 L140 262 H98 Z" fill="'+panel+'"/>'+
+        '<path d="M222 112 L176 122 L180 262 H222 Z" fill="'+panel+'"/>'+dots;
+    }
+    if(p==='diagonal') return '<path d="M78 222 L242 128 V176 L78 262 Z" fill="'+panel+'"/>'+
+      '<path d="M78 214 L242 120" stroke="'+c.accent+'" stroke-width="5"/>'+
+      '<path d="M78 240 L210 164" stroke="'+c.accent+'" stroke-width="2.4" opacity=".7"/>';
+    if(p==='contour') return '<path d="M112 100 C128 150 128 205 118 262 L140 262 C146 205 144 150 134 100 Z" fill="'+panel+'" opacity=".8"/>'+
+      '<path d="M208 100 C192 150 192 205 202 262 L180 262 C174 205 176 150 186 100 Z" fill="'+panel+'" opacity=".8"/>'+
+      '<g fill="none" stroke="'+c.accent+'" stroke-width="2.2"><path d="M134 104 C144 152 146 206 140 258"/>'+
+      '<path d="M186 104 C176 152 174 206 180 258"/><path d="M140 176 C152 184 168 184 180 176"/></g>';
+    if(p==='retro') return '<path d="M78 148 H242 V164 H78 Z" fill="'+panel+'"/>'+
+      '<path d="M78 164 H242 V174 H78 Z" fill="'+c.accent+'"/>'+
+      '<path d="M78 180 H242 V186 H78 Z" fill="'+panel+'" opacity=".85"/>';
+    if(p==='chevron'){
+      var ch='';
+      [158,184,210].forEach(function(y,i){
+        ch+='<path d="M104 '+(y+16)+' L160 '+y+' L216 '+(y+16)+' L216 '+(y+28)+' L160 '+(y+12)+' L104 '+(y+28)+' Z" fill="'+(i%2?c.accent:panel)+'" opacity="'+(1-i*.18)+'"/>';
+      });
+      return ch;
+    }
+    if(p==='abstract'){
+      var b='';
+      [[96,140,52,20],[168,126,60,18],[128,184,66,22],[188,206,52,18],[92,228,58,18],[150,246,70,16]].forEach(function(q,i){
+        b+='<path d="'+blobPath(q[0],q[1],q[2],q[3])+'" fill="'+(i%3===0?panel:i%3===1?a2:c.dark)+'" opacity=".9"/>';
+      });
+      return b;
+    }
+    if(p==='circuit'){
+      var nodes='';
+      [[128,148],[192,148],[144,196],[180,222],[124,232],[200,186]].forEach(function(q){
+        nodes+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4" fill="#0f1327" stroke="'+panel+'" stroke-width="2.2"/>';
+      });
+      return circuitTraces(c, ['M104 148 H128 V196 H144','M216 148 H192 V186 H200',
+        'M144 196 V232 H124','M180 222 H200 V186','M160 128 V164 H128','M160 164 H192']) + nodes +
+        '<rect x="150" y="182" width="20" height="20" rx="4" fill="none" stroke="'+panel+'" stroke-width="2.4"/>';
+    }
+    if(p==='gradient') return '<defs><linearGradient id="gr'+u+'" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0" stop-color="'+c.light+'"/><stop offset=".55" stop-color="'+c.main+'"/>'+
+      '<stop offset="1" stop-color="'+panel+'"/></linearGradient></defs>'+
+      '<rect x="78" y="94" width="164" height="170" fill="url(#gr'+u+')"/>'+
+      '<g fill="#e8f6ff">'+[[126,138],[196,126],[148,168],[184,150]].map(function(q){
+        return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.6" opacity=".9"/>'; }).join('')+'</g>';
+    if(p==='reflective') return '<path d="M78 158 H242 V170 H78 Z" fill="'+panel+'"/>'+
+      '<path d="M78 218 H242 V230 H78 Z" fill="'+panel+'"/>'+
+      '<path d="M78 174 H242" stroke="'+c.accent+'" stroke-width="2.6"/>'+
+      '<path d="M78 234 H242" stroke="'+c.accent+'" stroke-width="2.6"/>';
+    if(p==='prism'){
+      var t='', cols=[panel,c.accent,a2,c.light];
+      for(var r=0;r<4;r++){ for(var k=0;k<5;k++){
+        var x=92+k*30+(r%2)*14, y=122+r*36;
+        t+='<path d="M'+x+' '+(y+30)+' L'+(x+16)+' '+y+' L'+(x+32)+' '+(y+30)+' Z" fill="'+cols[(r+k)%4]+'" opacity="'+(k%2?.55:.9)+'"/>';
+      } }
+      return t;
+    }
+    if(p==='peaks') return '<circle cx="188" cy="152" r="17" fill="'+c.accent+'"/>'+
+      '<circle cx="188" cy="152" r="26" fill="'+c.accent+'" opacity=".18"/>'+
+      '<path d="M78 226 L122 172 L152 206 L188 158 L220 200 L242 178 V262 H78 Z" fill="'+panel+'"/>'+
+      '<path d="M188 158 L200 174 L192 178 L188 170 L182 180 L177 173 Z" fill="'+a2+'"/>'+
+      '<path d="M122 172 L132 184 L126 187 L122 180 L117 188 L113 183 Z" fill="'+a2+'" opacity=".85"/>'+
+      '<g fill="#e8f6ff">'+[[116,128],[146,116],[216,120]].map(function(q){
+        return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.7"/>'; }).join('')+'</g>';
+    return '';
+  }
+  function legPattern(c, u){
+    var p = c.pattern, panel = c.panel || c.accent, a2 = c.accent2 || c.dark;
+    if(!p) return '';
+    if(p==='side') return '<path d="M112 232 C106 320 104 400 105 482" fill="none" stroke="'+panel+'" stroke-width="6"/>';
+    if(p==='colorblock') return '<path d="M96 360 H166 V482 H96 Z" fill="'+panel+'"/>'+
+      '<path d="M96 360 H166" stroke="'+c.accent+'" stroke-width="4"/>';
+    if(p==='contour') return '<path d="M96 232 L126 232 C118 320 116 400 118 482 H96 Z" fill="'+panel+'" opacity=".85"/>'+
+      '<g fill="none" stroke="'+c.accent+'" stroke-width="2.2"><path d="M126 236 C118 320 116 400 118 478"/>'+
+      '<path d="M104 350 C118 360 136 360 148 352"/><path d="M104 436 C116 444 130 444 140 438"/></g>';
+    if(p==='retro'){
+      var snaps='';
+      for(var y=268;y<470;y+=28) snaps+='<circle cx="110" cy="'+y+'" r="3" fill="'+c.accent+'"/>';
+      return '<path d="M104 232 H120 V482 H104 Z" fill="'+panel+'" opacity=".9"/>'+snaps;
+    }
+    if(p==='abstract'){
+      var b='';
+      [[100,282,54,20],[118,348,50,18],[98,416,52,18],[122,462,44,14]].forEach(function(q,i){
+        b+='<path d="'+blobPath(q[0],q[1],q[2],q[3])+'" fill="'+(i%3===0?panel:i%3===1?a2:c.dark)+'" opacity=".9"/>';
+      });
+      return b;
+    }
+    if(p==='chevron'){
+      var ch='';
+      [384,412,440].forEach(function(y,i){
+        ch+='<path d="M100 '+(y+14)+' L126 '+y+' L152 '+(y+14)+' L152 '+(y+24)+' L126 '+(y+10)+' L100 '+(y+24)+' Z" fill="'+(i%2?c.accent:panel)+'"/>';
+      });
+      return ch;
+    }
+    if(p==='circuit'){
+      var nodes='';
+      [[122,292],[132,372],[120,448]].forEach(function(q){
+        nodes+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4" fill="#0f1327" stroke="'+panel+'" stroke-width="2.2"/>';
+      });
+      return circuitTraces(c, ['M122 240 V292 H140 V340 H132 V372','M132 372 H112 V420 H120 V478']) + nodes;
+    }
+    if(p==='reflective') return '<path d="M96 404 H166 V418 H96 Z" fill="'+panel+'"/>'+
+      '<path d="M96 448 H166 V458 H96 Z" fill="'+panel+'"/>'+
+      '<path d="M96 423 H166" stroke="'+c.accent+'" stroke-width="2.6"/>';
+    if(p==='gradient') return '<defs><linearGradient id="gr'+u+'" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0" stop-color="'+c.light+'"/><stop offset=".55" stop-color="'+c.main+'"/>'+
+      '<stop offset="1" stop-color="'+panel+'"/></linearGradient></defs>'+
+      '<rect x="94" y="226" width="74" height="258" fill="url(#gr'+u+')"/>';
+    if(p==='peaks') return '<circle cx="138" cy="398" r="10" fill="'+c.accent+'"/>'+
+      '<path d="M96 452 L118 412 L134 436 L148 406 L166 434 V482 H96 Z" fill="'+panel+'"/>'+
+      '<path d="M148 406 L156 418 L150 420 L148 414 L143 421 L140 417 Z" fill="'+a2+'"/>';
+    return '';
+  }
+  /* A print also shows on the sleeves: one band or stripe in the panel
+     colour, so a long sleeve reads as one garment. */
+  function sleevePattern(c, side){
+    if(!c.pattern) return '';
+    var panel = c.pattern==='gradient' ? (c.panel||c.accent) : c.accent;
+    if(side==='R') return '<path d="M214 228 C224 232 234 231 241 227 L239 241 C231 245 221 246 212 242 Z" fill="'+panel+'"/>'+
+      '<path d="M216 196 C226 200 236 199 243 195" fill="none" stroke="'+panel+'" stroke-width="3" opacity=".8"/>';
+    return '<path d="M82 228 C92 233 102 234 110 231 L110 245 C101 248 91 247 83 242 Z" fill="'+panel+'"/>'+
+      '<path d="M81 196 C90 201 100 202 108 199" fill="none" stroke="'+panel+'" stroke-width="3" opacity=".8"/>';
+  }
+
+  function sleeveColors(top){
+    if(top.style!=='vest') return top;
+    var c={}; Object.keys(top).forEach(function(k){ c[k]=top[k]; });
+    c.main=top.under; c.dark=top.underDark; c.light=top.underLight; c.pattern=null;
+    return c;
+  }
+  function bgExtraSVG(kind){
+    var stars = '<g fill="#e8f6ff">'+[[36,56],[96,36],[150,70],[230,44],[288,88],[60,130],[300,150]].map(function(p){
+      return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.4" opacity=".85"/>'; }).join('')+'</g>';
+    if(kind==='court') return '<rect x="0" y="70" width="320" height="400" fill="#1a2148"/>'+
+      '<g stroke="#3fd8e8" stroke-width="2" opacity=".16">'+[130,200,270,340,410].map(function(y){
+        return '<path d="M0 '+y+' H320"/>'; }).join('')+'</g>'+
+      '<ellipse cx="160" cy="190" rx="150" ry="170" fill="#ff9a7a" opacity=".07"/>'+
+      '<rect x="222" y="72" width="82" height="54" rx="5" fill="#dfe6ff" opacity=".92"/>'+
+      '<rect x="246" y="90" width="34" height="25" fill="none" stroke="#b8503f" stroke-width="3.4"/>'+
+      '<ellipse cx="263" cy="126" rx="18" ry="5" fill="none" stroke="#ff7a59" stroke-width="3.6"/>'+
+      '<g stroke="#f3f5ff" stroke-width="1.8" opacity=".85"><path d="M247 128 L254 158 L263 130 L272 158 L279 128"/>'+
+      '<path d="M250 145 H277"/></g>'+
+      '<path d="M0 470 H320 V540 H0 Z" fill="#3a2a3a"/>'+
+      '<g fill="none" stroke="#f3f5ff" stroke-width="3" opacity=".7"><path d="M0 470 H320"/>'+
+      '<ellipse cx="160" cy="512" rx="92" ry="24"/><path d="M160 470 V540"/></g>'+
+      '<circle cx="272" cy="452" r="17" fill="#a8442f"/><g stroke="#57241b" stroke-width="2" fill="none">'+
+      '<path d="M255 452 H289"/><path d="M272 435 V469"/><path d="M260 439 C268 450 268 456 260 466"/></g>';
+    if(kind==='library'){
+      var s='<rect width="320" height="470" fill="#191438"/>';
+      [8,86,234,292].forEach(function(x,bi){
+        s+='<rect x="'+x+'" y="70" width="66" height="400" fill="#120e2a"/>';
+        for(var r=0;r<5;r++){ var y=92+r*76;
+          s+='<rect x="'+(x+4)+'" y="'+(y+52)+'" width="58" height="6" fill="#332866"/>';
+          for(var k=0;k<6;k++){ var cols=['#17748e','#5d42ad','#a8442f','#146b5c','#24315e','#7a4a6e'];
+            s+='<rect x="'+(x+7+k*9)+'" y="'+(y+((k+bi+r)%3)*4)+'" width="7" height="'+(52-((k+bi+r)%3)*4)+'" rx="1.5" fill="'+cols[(k+r+bi)%6]+'"/>'; } }
+      });
+      return s+'<ellipse cx="160" cy="180" rx="90" ry="150" fill="#b79cff" opacity=".12"/>'+
+        '<path d="M160 0 V62" stroke="#0d0a20" stroke-width="4"/>'+
+        '<path d="M132 92 L146 60 H174 L188 92 Z" fill="#14506b"/><circle cx="160" cy="96" r="9" fill="#bdf3fa"/>'+
+        '<path d="M0 470 H320 V540 H0 Z" fill="#100c26"/>';
+    }
+    if(kind==='pool') return '<rect width="320" height="300" fill="#0e2a44"/>'+
+      '<g stroke="#3fd8e8" stroke-width="2" opacity=".25">'+[60,120,180,240].map(function(y){
+        return '<path d="M0 '+y+' H320"/>'; }).join('')+'</g>'+
+      '<g fill="#bdf3fa" opacity=".9">'+[40,110,180,250].map(function(x){
+        return '<rect x="'+x+'" y="34" width="34" height="7" rx="3.5"/>'; }).join('')+'</g>'+
+      '<path d="M0 300 H320 V468 H0 Z" fill="#0f5064"/>'+
+      '<g stroke="#7fe6f2" stroke-width="2.4" opacity=".5" fill="none">'+[330,368,408,446].map(function(y){
+        return '<path d="M0 '+y+' C50 '+(y-10)+' 90 '+(y+10)+' 140 '+y+' C190 '+(y-10)+' 240 '+(y+10)+' 320 '+y+'"/>'; }).join('')+'</g>'+
+      [70,160,250].map(function(x,i){
+        var rope=''; for(var y=306;y<468;y+=22) rope+='<circle cx="'+(x+(y-300)*.08*(i-1))+'" cy="'+y+'" r="6" fill="'+((y/22)%2?'#ff9a7a':'#f3f5ff')+'"/>';
+        return rope; }).join('')+
+      '<rect x="0" y="288" width="320" height="14" fill="#c9d4e8"/>'+
+      '<path d="M0 468 H320 V540 H0 Z" fill="#182238"/>'+
+      '<path d="M0 468 H320" stroke="#7fe6f2" stroke-width="3.4"/>'+
+      '<g stroke="#27324e" stroke-width="2.4">'+[54,118,182,246].map(function(x){return '<path d="M'+x+' 468 V540"/>';}).join('')+'</g>';
+    if(kind==='climb'){
+      var s='<path d="M20 470 L52 60 H268 L300 470 Z" fill="#232a52"/>'+
+        '<g stroke="#141a3a" stroke-width="3"><path d="M46 170 H274"/><path d="M38 290 H282"/><path d="M30 400 H290"/>'+
+        '<path d="M110 60 L96 470"/><path d="M210 60 L224 470"/></g>';
+      var cols=['#3fd8e8','#ff9a7a','#5ee6b0','#b79cff','#ff8fc0'];
+      for(var i=0;i<42;i++){ var x=44+(i*61)%232, y=86+(i*47)%360;
+        if(x>118&&x<202&&y>90) x = x<160? x-66 : x+66;
+        s+='<path d="'+blobPath(x,y,15+(i%3)*5,8+(i%2)*4)+'" fill="'+cols[i%5]+'"/>'; }
+      return s+'<path d="M0 470 H320 V540 H0 Z" fill="#141a3a"/>'+
+        '<rect x="36" y="452" width="248" height="22" rx="9" fill="#31205c"/>';
+    }
+    if(kind==='trail'){
+      var pine=function(x,h,fill){ return '<path d="M'+x+' 470 L'+(x+10)+' '+(470-h*.45)+' L'+(x+3)+' '+(470-h*.45)+
+        ' L'+(x+14)+' '+(470-h*.75)+' L'+(x+7)+' '+(470-h*.75)+' L'+(x+17)+' '+(470-h)+
+        ' L'+(x+27)+' '+(470-h*.75)+' L'+(x+20)+' '+(470-h*.75)+' L'+(x+31)+' '+(470-h*.45)+
+        ' L'+(x+24)+' '+(470-h*.45)+' L'+(x+34)+' 470 Z" fill="'+fill+'"/>'; };
+      return '<circle cx="160" cy="330" r="72" fill="#ff9a7a" opacity=".22"/>'+
+        '<circle cx="160" cy="330" r="42" fill="#ffb59c" opacity=".3"/>'+stars+
+        pine(2,330,'#101c34')+pine(44,250,'#142644')+pine(80,180,'#182e4e')+
+        pine(282,320,'#101c34')+pine(242,240,'#142644')+pine(208,170,'#182e4e')+
+        '<ellipse cx="160" cy="400" rx="180" ry="26" fill="#c9d4e8" opacity=".10"/>'+
+        '<path d="M0 470 H320 V540 H0 Z" fill="#0d1626"/>'+
+        '<path d="M138 470 H182 L216 540 H104 Z" fill="#27324e"/>';
+    }
+    if(kind==='tunnel'){
+      var s='<rect width="320" height="540" fill="#0d1229"/>';
+      for(var i=0;i<5;i++){ var x=14+i*26, y=34+i*30, w=320-2*x, h=470-y;
+        s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="26" fill="none" stroke="'+
+          (i%2?'#b79cff':'#3fd8e8')+'" stroke-width="'+(6-i)+'" opacity="'+(1-i*.13)+'"/>'; }
+      return s+'<ellipse cx="160" cy="300" rx="74" ry="150" fill="#bdf3fa" opacity=".14"/>'+
+        '<path d="M0 470 H320 V540 H0 Z" fill="#10162e"/>'+
+        '<g stroke="#3fd8e8" stroke-width="3" opacity=".7"><path d="M96 470 L40 540"/><path d="M224 470 L280 540"/></g>';
+    }
+    if(kind==='river') return stars+
+      '<circle cx="266" cy="70" r="17" fill="#e6edff"/><circle cx="258" cy="65" r="14" fill="#101c40"/>'+
+      '<g fill="#0b1229"><rect x="0" y="210" width="52" height="180"/><rect x="272" y="190" width="48" height="200"/></g>'+
+      '<g fill="#7fe6f2">'+[[14,240],[30,282],[16,330],[286,226],[302,276],[288,326]].map(function(p){
+        return '<rect x="'+p[0]+'" y="'+p[1]+'" width="7" height="9" rx="1.5" opacity=".9"/>'; }).join('')+'</g>'+
+      '<path d="M0 390 C70 316 120 292 160 292 C200 292 250 316 320 390 L320 430 C250 368 205 348 160 348 C115 348 70 368 0 430 Z" fill="#2c3558"/>'+
+      '<path d="M62 430 C80 382 116 362 160 362 C204 362 240 382 258 430 Z" fill="#0d1834"/>'+
+      '<g stroke="#0d1229" stroke-width="4">'+[52,104,160,216,268].map(function(x){
+        return '<path d="M'+x+' '+(x===160?292:322)+' V'+(x===160?252:282)+'"/>'; }).join('')+'</g>'+
+      '<g fill="#bdf3fa">'+[[52,276],[104,276],[160,246],[216,276],[268,276]].map(function(p){
+        return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="14" opacity=".18"/>'; }).join('')+'</g>'+
+      '<path d="M0 430 H320 V540 H0 Z" fill="#0c2a44"/>'+
+      '<g stroke="#3fd8e8" stroke-width="2.6" opacity=".55" stroke-linecap="round">'+
+      [[30,466,44],[96,492,60],[196,462,50],[252,500,46],[140,522,66]].map(function(p){
+        return '<path d="M'+p[0]+' '+p[1]+' h'+p[2]+'"/>'; }).join('')+'</g>';
+    if(kind==='aurora') return stars+
+      '<g fill="none" stroke-linecap="round">'+
+      '<path d="M-10 170 C70 70 140 210 210 110 C260 40 300 70 334 44" stroke="#5ee6b0" stroke-width="30" opacity=".20"/>'+
+      '<path d="M-10 196 C80 100 150 236 224 136 C272 72 306 96 334 74" stroke="#b79cff" stroke-width="24" opacity=".22"/>'+
+      '<path d="M-10 150 C70 56 140 188 210 92 C260 26 300 52 334 28" stroke="#3fd8e8" stroke-width="7" opacity=".7"/></g>'+
+      '<g stroke="#5ee6b0" stroke-width="2" opacity=".35">'+[40,80,120,170,220,270].map(function(x){
+        return '<path d="M'+x+' 120 V190"/>'; }).join('')+'</g>'+
+      '<path d="M0 430 L70 372 L140 416 L214 362 L320 420 V470 H0 Z" fill="#121737"/>'+
+      '<path d="M0 470 H320 V540 H0 Z" fill="#0a1024"/>'+
+      '<g stroke="#5ee6b0" stroke-width="2.4" opacity=".4"><path d="M30 500 h60"/><path d="M220 486 h70"/><path d="M120 526 h80"/></g>';
+    return '';
+  }
+
+  function effectExtraSVG(item){
+    var k=item.art, c=item.colors||['#3fd8e8'];
+    if(k==='ripple') return '<g fill="none">'+[0,1,2,3].map(function(i){
+      return '<ellipse cx="160" cy="508" rx="'+(52+i*30)+'" ry="'+(10+i*6)+'" stroke="'+c[i%3]+
+        '" stroke-width="3" opacity="'+(.9-i*.2)+'"/>'; }).join('')+'</g>'+
+      '<g fill="'+c[1]+'">'+[[70,440],[252,428],[96,392],[230,380]].map(function(p){
+        return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.4"/>'; }).join('')+'</g>';
+    if(k==='starfall'){ var s='';
+      for(var i=0;i<26;i++){ var x=(i*53+18)%300+10, y=(i*71+26)%450+20;
+        if(x>96&&x<224&&y>60&&y<470) x=x<160?x-70:x+70;
+        s+='<path d="'+starPath(x,y,5+(i%3)*2.4)+'" fill="'+c[i%3]+'" opacity="'+(.55+(i%3)*.2)+'"/>'; }
+      return s; }
+    if(k==='orbs') return [[58,420,13],[76,322,9],[52,222,7],[262,438,12],[246,330,8],[272,232,10],[92,140,6],[232,128,7]].map(function(p,i){
+      return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(p[2]*1.9)+'" fill="'+c[i%3]+'" opacity=".16"/>'+
+        '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" fill="'+c[i%3]+'"/>'+
+        '<circle cx="'+(p[0]-p[2]*.32)+'" cy="'+(p[1]-p[2]*.32)+'" r="'+(p[2]*.34)+'" fill="#f3f5ff"/>'; }).join('');
+    if(k==='comet') return [[252,92],[66,176],[278,268],[44,360]].map(function(p,i){
+      var d=i%2?-1:1;
+      return '<path d="M'+p[0]+' '+p[1]+' L'+(p[0]-d*86)+' '+(p[1]-44)+'" stroke="'+c[0]+'" stroke-width="4" stroke-linecap="round" opacity=".75"/>'+
+        '<path d="M'+p[0]+' '+(p[1]+9)+' L'+(p[0]-d*64)+' '+(p[1]-24)+'" stroke="'+c[2]+'" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>'+
+        '<path d="'+starPath(p[0],p[1],11)+'" fill="'+c[1]+'"/>'; }).join('');
+    if(k==='ribbons') return '<g fill="none" stroke-linecap="round">'+
+      c.map(function(col,i){ var y=120+i*86;
+        return '<path d="M-6 '+y+' C50 '+(y-42)+' 84 '+(y+34)+' 118 '+y+'" stroke="'+col+'" stroke-width="7" opacity=".85"/>'+
+          '<path d="M326 '+(y+30)+' C272 '+(y-12)+' 238 '+(y+64)+' 204 '+(y+30)+'" stroke="'+col+'" stroke-width="7" opacity=".85"/>'; }).join('')+'</g>';
+    if(k==='shockwave') return '<g fill="none">'+[86,118,150].map(function(r,i){
+      return '<circle cx="160" cy="272" r="'+r+'" stroke="'+c[i%3]+'" stroke-width="'+(6-i*1.6)+'" opacity="'+(.85-i*.24)+'"/>'; }).join('')+'</g>'+
+      '<g stroke="'+c[2]+'" stroke-width="3.4" stroke-linecap="round">'+
+      [[160,86,160,58],[52,150,30,132],[268,150,290,132],[40,380,16,396],[280,380,304,396]].map(function(p){
+        return '<path d="M'+p[0]+' '+p[1]+' L'+p[2]+' '+p[3]+'"/>'; }).join('')+'</g>';
+    if(k==='lightning') return [[58,70,1],[266,54,-1],[40,300,1],[284,316,-1]].map(function(p,i){
+      var x=p[0],y=p[1],d=p[2];
+      return '<path d="M'+x+' '+y+' L'+(x-d*20)+' '+(y+58)+' L'+(x+d*2)+' '+(y+58)+' L'+(x-d*26)+' '+(y+126)+
+        ' L'+(x+d*24)+' '+(y+46)+' L'+(x+d*2)+' '+(y+46)+' L'+(x+d*18)+' '+y+' Z" fill="'+c[i%2]+'" opacity=".92"/>'; }).join('');
+    if(k==='flame') return '<ellipse cx="160" cy="300" rx="104" ry="220" fill="'+c[1]+'" opacity=".12"/>'+
+      [[62,470,150],[84,486,210],[238,486,205],[260,470,145],[48,430,95],[274,430,100]].map(function(p,i){
+        return '<path d="M'+p[0]+' '+p[1]+' C'+(p[0]-22)+' '+(p[1]-p[2]*.4)+' '+(p[0]+16)+' '+(p[1]-p[2]*.55)+' '+p[0]+' '+(p[1]-p[2])+
+          ' C'+(p[0]+30)+' '+(p[1]-p[2]*.55)+' '+(p[0]+20)+' '+(p[1]-p[2]*.25)+' '+(p[0]+10)+' '+p[1]+' Z" fill="'+c[i%3]+'" opacity="'+(i%3===2?.75:.9)+'"/>'; }).join('');
+    if(k==='fireworks') return [[62,110],[262,86],[44,300],[282,286],[160,52]].map(function(p,bi){
+      var s='<g stroke-linecap="round">';
+      for(var i=0;i<12;i++){ var a=i*Math.PI/6, r1=12, r2=34+(i%3)*9;
+        s+='<path d="M'+(p[0]+Math.cos(a)*r1).toFixed(1)+' '+(p[1]+Math.sin(a)*r1).toFixed(1)+
+          ' L'+(p[0]+Math.cos(a)*r2).toFixed(1)+' '+(p[1]+Math.sin(a)*r2).toFixed(1)+
+          '" stroke="'+c[(bi+i)%4]+'" stroke-width="3.2"/>'; }
+      return s+'</g><circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="#f3f5ff"/>';
+    }).join('');
+    if(k==='prism'){ var s='';
+      [[58,130,26],[262,110,20],[42,300,18],[278,300,28],[84,438,16],[240,448,18],[160,44,14]].forEach(function(p,i){
+        s+='<path d="M'+p[0]+' '+(p[1]-p[2])+' L'+(p[0]+p[2])+' '+(p[1]+p[2]*.7)+' L'+(p[0]-p[2])+' '+(p[1]+p[2]*.7)+' Z" fill="'+c[i%4]+'" opacity=".8"/>'+
+          '<path d="M'+p[0]+' '+(p[1]-p[2])+' L'+p[0]+' '+(p[1]+p[2]*.7)+' L'+(p[0]-p[2])+' '+(p[1]+p[2]*.7)+' Z" fill="#f3f5ff" opacity=".35"/>';
+      });
+      return s; }
+    if(k==='launch') return '<path d="M52 512 C60 380 44 240 78 92" fill="none" stroke="'+c[0]+'" stroke-width="7" stroke-linecap="round" opacity=".8"/>'+
+      '<path d="M74 512 C82 390 70 260 96 130" fill="none" stroke="'+c[1]+'" stroke-width="3.4" opacity=".7"/>'+
+      '<path d="M268 512 C260 380 276 240 242 92" fill="none" stroke="'+c[1]+'" stroke-width="7" stroke-linecap="round" opacity=".8"/>'+
+      '<g transform="translate(58 76)"><path d="M0 -34 C14 -16 16 8 10 26 L-10 26 C-16 8 -14 -16 0 -34 Z" fill="#dfe6ff"/>'+
+      '<circle cx="0" cy="-4" r="7" fill="'+c[1]+'"/><path d="M-10 16 L-24 34 L-8 32 Z" fill="#b8503f"/>'+
+      '<path d="M10 16 L24 34 L8 32 Z" fill="#b8503f"/><path d="M-7 28 C-3 46 3 46 7 28 Z" fill="'+c[0]+'"/></g>'+
+      '<ellipse cx="160" cy="510" rx="112" ry="15" fill="none" stroke="'+c[0]+'" stroke-width="3.4"/>';
+    if(k==='nebula') return '<ellipse cx="160" cy="262" rx="156" ry="238" fill="'+c[0]+'" opacity=".14"/>'+
+      '<ellipse cx="104" cy="190" rx="92" ry="130" fill="'+c[1]+'" opacity=".16"/>'+
+      '<ellipse cx="224" cy="340" rx="88" ry="126" fill="'+c[2]+'" opacity=".14"/>'+
+      '<g fill="none" stroke-linecap="round">'+
+      '<path d="M30 420 C60 250 130 130 286 84" stroke="'+c[1]+'" stroke-width="4" opacity=".8"/>'+
+      '<path d="M292 452 C262 300 190 170 40 120" stroke="'+c[0]+'" stroke-width="4" opacity=".8"/>'+
+      '<circle cx="160" cy="268" r="142" stroke="'+c[3]+'" stroke-width="2.2" stroke-dasharray="3 12" opacity=".8"/></g>'+
+      [[52,130,8],[272,104,10],[38,330,7],[286,360,8],[96,56,6],[232,470,7],[70,472,6]].map(function(p,i){
+        return '<path d="'+starPath(p[0],p[1],p[2])+'" fill="'+c[i%4]+'"/>'; }).join('');
+    return '';
+  }
+
+  function frameSVG(item){
+    if(!item || item.art==='none') return '';
+    var c=item.colors||['#3fd8e8'], k=item.art;
+    if(k==='line') return '<rect x="7" y="7" width="306" height="526" rx="18" fill="none" stroke="'+c[0]+'" stroke-width="4"/>'+
+      '<rect x="15" y="15" width="290" height="510" rx="14" fill="none" stroke="'+c[0]+'" stroke-width="1.6" opacity=".55"/>';
+    if(k==='track'){ var t='';
+      for(var y=52;y<520;y+=46) t+='<path d="M6 '+y+' h18 M296 '+y+' h18"/>';
+      for(var x=52;x<310;x+=46) t+='<path d="M'+x+' 6 v18 M'+x+' 516 v18"/>';
+      return '<rect x="7" y="7" width="306" height="526" rx="16" fill="none" stroke="'+c[0]+'" stroke-width="6"/>'+
+        '<rect x="19" y="19" width="282" height="502" rx="12" fill="none" stroke="'+c[1]+'" stroke-width="2.4" opacity=".85"/>'+
+        '<g stroke="'+c[1]+'" stroke-width="3">'+t+'</g>'; }
+    if(k==='corners') return '<g fill="none" stroke-linecap="round">'+
+      [[10,86,10,10,86,10],[234,10,310,10,310,86],[310,454,310,530,234,530],[86,530,10,530,10,454]].map(function(p,i){
+        return '<path d="M'+p[0]+' '+p[1]+' L'+p[2]+' '+p[3]+' L'+p[4]+' '+p[5]+'" stroke="'+c[i%2]+'" stroke-width="9"/>'; }).join('')+'</g>';
+    if(k==='circuit'){ var n='';
+      [[12,120],[12,300],[12,440],[308,180],[308,380],[110,12],[230,528]].forEach(function(p,i){
+        n+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="#0c1122" stroke="'+c[i%2]+'" stroke-width="3.4"/>'; });
+      return '<rect x="12" y="12" width="296" height="516" rx="14" fill="none" stroke="'+c[0]+'" stroke-width="3.4"/>'+
+        '<g fill="none" stroke="'+c[1]+'" stroke-width="3"><path d="M12 120 h34 v26"/><path d="M308 380 h-34 v-26"/>'+
+        '<path d="M110 12 v30 h28"/></g>'+n; }
+    if(k==='confetti'){ var s='<rect x="8" y="8" width="304" height="524" rx="16" fill="none" stroke="#39456f" stroke-width="3"/>';
+      for(var i=0;i<44;i++){ var edge=i%4, t=(i*67)%480+28;
+        var x=edge===0?14:edge===1?298:28+(i*53)%264, y=edge<2?t:edge===2?14:518;
+        s+= i%3? '<rect x="'+x+'" y="'+y+'" width="11" height="5" rx="2.4" fill="'+c[i%4]+'" transform="rotate('+((i*37)%80-40)+' '+x+' '+y+')"/>'
+               : '<circle cx="'+(x+4)+'" cy="'+(y+3)+'" r="4" fill="'+c[i%4]+'"/>'; }
+      return s; }
+    if(k==='prism'){ var s2='';
+      for(var j=0;j<8;j++){ s2+='<path d="M'+(j*40)+' 0 H'+(j*40+40)+' L'+(j*40+20)+' 18 Z" fill="'+c[j%3]+'"/>'+
+        '<path d="M'+(j*40)+' 540 H'+(j*40+40)+' L'+(j*40+20)+' 522 Z" fill="'+c[(j+1)%3]+'"/>'; }
+      for(var m=0;m<13;m++){ s2+='<path d="M0 '+(m*42)+' V'+(m*42+42)+' L17 '+(m*42+21)+' Z" fill="'+c[m%3]+'" opacity=".92"/>'+
+        '<path d="M320 '+(m*42)+' V'+(m*42+42)+' L303 '+(m*42+21)+' Z" fill="'+c[(m+2)%3]+'" opacity=".92"/>'; }
+      return s2; }
+    if(k==='aura') return '<rect x="6" y="6" width="308" height="528" rx="20" fill="none" stroke="'+c[0]+'" stroke-width="5"/>'+
+      '<rect x="16" y="16" width="288" height="508" rx="16" fill="none" stroke="'+c[1]+'" stroke-width="3"/>'+
+      '<rect x="24" y="24" width="272" height="492" rx="13" fill="none" stroke="'+c[2]+'" stroke-width="1.6" stroke-dasharray="3 10"/>'+
+      [[160,12,13],[12,160,9],[308,160,9],[12,400,9],[308,400,9],[160,528,11]].map(function(p,i){
+        return '<path d="'+starPath(p[0],p[1],p[2])+'" fill="'+c[i%4]+'"/>'; }).join('');
+    return '';
+  }
+
+  /* Accessories draw in three layers so a bottle sits on the floor, a
+     watch sits on the wrist and headphones sit over the ears. */
+  function accessorySVG(item, layer){
+    if(!item || item.style==='none') return '';
+    var k=item.style, m=item.main, a=item.accent;
+    if(layer==='floor'){
+      if(k==='bottle') return '<ellipse cx="66" cy="512" rx="24" ry="6" fill="#000" opacity=".4"/>'+
+        '<rect x="50" y="430" width="32" height="82" rx="13" fill="'+m+'"/>'+
+        '<rect x="56" y="430" width="8" height="82" fill="#7fe6f2" opacity=".55"/>'+
+        '<rect x="58" y="414" width="16" height="18" rx="5" fill="#1b1f31"/>'+
+        '<path d="M58 416 C58 400 78 400 76 416" fill="none" stroke="#1b1f31" stroke-width="4.4"/>'+
+        '<rect x="50" y="466" width="32" height="10" fill="'+a+'"/>'+
+        '<path d="M58 494 h7 l3-7 4 12 3-5 h4" fill="none" stroke="#f3f5ff" stroke-width="2.2" stroke-linejoin="round"/>';
+      if(k==='rope') return '<g fill="none">'+[0,1,2].map(function(i){
+          return '<ellipse cx="66" cy="'+(492-i*7)+'" rx="'+(46-i*7)+'" ry="'+(17-i*2)+'" stroke="'+(i%2?a:m)+'" stroke-width="4.4"/>'; }).join('')+'</g>'+
+        '<g transform="rotate(-24 104 470)"><rect x="96" y="442" width="11" height="48" rx="5.5" fill="#1b1f31"/>'+
+        '<rect x="96" y="442" width="11" height="10" rx="5" fill="'+a+'"/></g>'+
+        '<g transform="rotate(18 28 466)"><rect x="22" y="440" width="11" height="48" rx="5.5" fill="#1b1f31"/>'+
+        '<rect x="22" y="440" width="11" height="10" rx="5" fill="'+a+'"/></g>';
+      return '';
+    }
+    if(layer==='head'){
+      if(k!=='headphones') return '';
+      return '<path d="M132 76 C126 34 142 16 160 16 C178 16 194 34 188 76" fill="none" stroke="'+m+'" stroke-width="9"/>'+
+        '<path d="M132 76 C126 34 142 16 160 16 C178 16 194 34 188 76" fill="none" stroke="'+a+'" stroke-width="2.6"/>'+
+        '<rect x="122" y="58" width="19" height="36" rx="9" fill="'+m+'"/>'+
+        '<rect x="179" y="58" width="19" height="36" rx="9" fill="'+m+'"/>'+
+        '<ellipse cx="131" cy="76" rx="6" ry="12" fill="'+a+'"/><ellipse cx="189" cy="76" rx="6" ry="12" fill="'+a+'"/>';
+    }
+    if(k==='wristbands') return '<path d="M89 248 L110 250 L111 266 L91 264 Z" fill="'+m+'"/>'+
+      '<path d="M90 256 L110 258" stroke="'+a+'" stroke-width="3.4"/>'+
+      '<path d="M210 244 L231 248 L228 264 L208 260 Z" fill="'+m+'"/>'+
+      '<path d="M209 252 L230 256" stroke="'+a+'" stroke-width="3.4"/>';
+    if(k==='watch') return '<path d="M89 250 L110 252 L111 264 L91 262 Z" fill="'+m+'"/>'+
+      '<rect x="91" y="240" width="21" height="27" rx="7" fill="#0c1122" stroke="#39456f" stroke-width="2"/>'+
+      '<path d="M95 254 h5 l2.5-6 4 11 2.5-5" fill="none" stroke="'+a+'" stroke-width="2.2" stroke-linejoin="round"/>';
+    if(k==='gloves') return '<path d="M88 258 L112 260 L114 300 C108 310 94 310 89 300 Z" fill="'+m+'"/>'+
+      '<path d="M208 252 L232 256 L230 297 C224 306 211 305 207 296 Z" fill="'+m+'"/>'+
+      '<path d="M88 258 L112 260 L112 272 L89 270 Z" fill="'+a+'"/>'+
+      '<path d="M208 252 L232 256 L231 268 L208 264 Z" fill="'+a+'"/>'+
+      '<g stroke="#39456f" stroke-width="2"><path d="M97 278 V300"/><path d="M104 278 V302"/>'+
+      '<path d="M216 272 V296"/><path d="M223 274 V297"/></g>';
+    if(k==='armband') return '<path d="M84 176 L112 182 L110 216 L83 210 Z" fill="'+m+'"/>'+
+      '<rect x="89" y="182" width="19" height="29" rx="4" fill="#0c2f3d" transform="rotate(4 98 196)"/>'+
+      '<path d="M92 198 h5 l2.5-6 4 11 2.5-5" fill="none" stroke="'+a+'" stroke-width="2.2" stroke-linejoin="round"/>';
+    if(k==='towel') return '<path d="M198 102 C212 108 220 120 221 138 L217 206 C208 212 198 211 192 205 L189 140 C189 122 191 110 198 102 Z" fill="'+m+'"/>'+
+      '<path d="M202 108 C208 116 211 128 211 144 L208 208 C202 209 197 208 193 205 L190 140 C190 124 194 113 202 108 Z" fill="#35a78a"/>'+
+      '<g stroke="'+a+'" stroke-width="3.2"><path d="M191 188 L219 191"/><path d="M192 198 L218 201"/></g>';
+    if(k==='stopwatch') return '<g fill="none" stroke="#1b1f31" stroke-width="3.4">'+
+      '<path d="M146 106 L160 176"/><path d="M174 106 L160 176"/></g>'+
+      '<rect x="154" y="170" width="12" height="9" rx="3" fill="#39456f"/>'+
+      '<circle cx="160" cy="194" r="15" fill="'+m+'"/><circle cx="160" cy="194" r="11" fill="#0c1122"/>'+
+      '<path d="M160 194 L160 186 M160 194 L166 198" stroke="'+a+'" stroke-width="2.6" stroke-linecap="round"/>'+
+      '<circle cx="160" cy="194" r="2.4" fill="'+a+'"/>';
+    return '';
+  }
+
+  function hatExtraSVG(c){
+    var k=c.style;
+    if(k==='headband') return '<path d="M134 66 C132 46 144 36 160 36 C176 36 188 46 186 66 L182 70 C172 62 148 62 138 70 Z" fill="'+c.main+'"/>'+
+      '<path d="M136 52 C148 44 172 44 184 52 L185 60 C172 52 148 52 135 60 Z" fill="'+c.light+'" opacity=".7"/>'+
+      '<path d="M148 56 h7 l3-6 4 11 3-5 h7" fill="none" stroke="'+c.accent+'" stroke-width="2.4" stroke-linejoin="round"/>';
+    if(k==='visor') return '<path d="M134 60 C140 44 180 44 186 60 L182 66 C170 58 150 58 138 66 Z" fill="'+c.main+'"/>'+
+      '<path d="M122 68 C134 56 186 56 198 68 C190 78 176 82 160 82 C144 82 130 78 122 68 Z" fill="'+c.dark+'"/>'+
+      '<path d="M128 67 C140 60 180 60 192 67 C184 74 172 77 160 77 C148 77 136 74 128 67 Z" fill="'+c.main+'"/>'+
+      '<path d="M138 62 C150 56 170 56 182 62" fill="none" stroke="'+c.accent+'" stroke-width="3"/>';
+    if(k==='skullcap') return '<path d="M133 64 C131 38 143 26 160 26 C177 26 189 38 187 64 C176 56 144 56 133 64 Z" fill="'+c.main+'"/>'+
+      '<path d="M133 64 C144 56 176 56 187 64 L186 70 C174 62 146 62 134 70 Z" fill="'+c.dark+'"/>'+
+      '<path d="M140 34 C150 28 170 28 180 34" fill="none" stroke="'+c.accent+'" stroke-width="2.6" opacity=".85"/>';
+    if(k==='bucket') return '<path d="M138 58 L142 26 C152 19 168 19 178 26 L182 58 Z" fill="'+c.main+'"/>'+
+      '<path d="M138 58 L142 26 C147 22 153 20 159 20 L156 58 Z" fill="'+c.light+'" opacity=".7"/>'+
+      '<rect x="139" y="46" width="42" height="8" fill="'+c.dark+'"/>'+
+      '<path d="M122 66 C136 56 184 56 198 66 C193 76 179 81 160 81 C141 81 127 76 122 66 Z" fill="'+c.dark+'"/>'+
+      '<path d="M128 65 C141 59 179 59 192 65 C186 72 174 76 160 76 C146 76 134 72 128 65 Z" fill="'+c.main+'"/>'+
+      '<g fill="none" stroke="'+c.accent+'" stroke-width="1.8" opacity=".8"><path d="M130 66 C144 60 176 60 190 66"/></g>';
+    if(k==='pom') return '<circle cx="160" cy="16" r="12" fill="'+c.accent+'"/>'+
+      '<g stroke="#c4563a" stroke-width="2">'+[150,157,164,171].map(function(x){
+        return '<path d="M'+x+' 7 V25"/>'; }).join('')+'</g>';
+    return '';
+  }
+  function glassesExtraSVG(g){
+    var k=g.style, m=g.main, a=g.accent||'#3fd8e8';
+    var temples='<path d="M138 64 L132 61 M182 64 L188 61" stroke="'+m+'" stroke-width="3"/>';
+    if(k==='round') return temples+'<g fill="rgba(190,230,245,.14)" stroke="'+m+'" stroke-width="3">'+
+      '<circle cx="149" cy="70" r="11"/><circle cx="171" cy="70" r="11"/></g>'+
+      '<path d="M160 66 h0 M159 65 C160 63 160 63 161 65" stroke="'+m+'" stroke-width="3" fill="none"/>'+
+      '<path d="M143 78 L152 63 M166 78 L175 63" stroke="#bdf3fa" stroke-width="2" opacity=".55"/>';
+    if(k==='square') return temples+'<g fill="rgba(190,230,245,.13)" stroke="'+m+'" stroke-width="4.4">'+
+      '<rect x="137" y="59" width="22" height="19" rx="3"/><rect x="161" y="59" width="22" height="19" rx="3"/></g>'+
+      '<path d="M143 76 L153 61 M167 76 L177 61" stroke="#bdf3fa" stroke-width="2" opacity=".5"/>';
+    if(k==='classic') return temples+
+      '<path d="M136 59 H158 L156 76 C150 82 140 80 137 72 Z" fill="'+m+'"/>'+
+      '<path d="M184 59 H162 L164 76 C170 82 180 80 183 72 Z" fill="'+m+'"/>'+
+      '<rect x="156" y="59" width="8" height="5" fill="'+m+'"/>'+
+      '<path d="M141 76 L151 62 M166 76 L176 62" stroke="'+a+'" stroke-width="3" opacity=".8"/>';
+    if(k==='rimless') return '<g fill="rgba(190,230,245,.18)">'+
+      '<rect x="138" y="60" width="21" height="17" rx="6"/><rect x="161" y="60" width="21" height="17" rx="6"/></g>'+
+      '<path d="M158 64 H162 M138 63 L132 61 M182 63 L188 61" stroke="'+m+'" stroke-width="2.2"/>'+
+      '<path d="M143 76 L152 62 M167 76 L176 62" stroke="'+a+'" stroke-width="2" opacity=".7"/>';
+    if(k==='shield'){
+      var lens = g.pattern==='prism'
+        ? '<path d="M136 58 H152 L146 82 C139 80 135 72 136 58 Z" fill="'+m+'"/>'+
+          '<path d="M152 58 H170 L168 82 L146 82 Z" fill="'+a+'"/>'+
+          '<path d="M170 58 H185 C186 72 180 81 168 82 Z" fill="'+(g.panel||m)+'"/>'
+        : '<path d="M136 58 H185 C186 74 178 83 160 83 C142 83 135 74 136 58 Z" fill="'+m+'"/>';
+      return temples+lens+'<rect x="134" y="54" width="53" height="6" rx="3" fill="#141a2e"/>'+
+        '<path d="M142 80 L158 60 M164 82 L178 64" stroke="#eafcff" stroke-width="3.4" opacity=".75"/>';
+    }
+    if(k==='teardrop') return '<g fill="'+m+'" stroke="'+a+'" stroke-width="2.2">'+
+      '<path d="M137 60 H158 C158 76 152 86 146 86 C139 86 136 74 137 60 Z"/>'+
+      '<path d="M183 60 H162 C162 76 168 86 174 86 C181 86 184 74 183 60 Z"/></g>'+
+      '<path d="M157 62 H163 M157 57 H163 M137 62 L132 60 M183 62 L188 60" stroke="'+a+'" stroke-width="2.2"/>'+
+      '<path d="M142 80 L152 64 M167 80 L177 64" stroke="#eafcff" stroke-width="2.6" opacity=".75"/>';
+    return '';
+  }
+  function bagExtraBackSVG(bag){
+    var k=bag.style;
+    if(k==='drawstring') return '<path d="M116 150 C110 200 112 252 124 282 C140 296 180 296 196 282 C208 252 210 200 204 150 C188 138 132 138 116 150 Z" fill="'+bag.main+'"/>'+
+      '<path d="M116 150 C132 138 188 138 204 150 L198 168 C182 158 138 158 122 168 Z" fill="'+bag.dark+'"/>'+
+      '<g stroke="'+bag.accent+'" stroke-width="3" fill="none"><path d="M130 146 C124 200 126 250 134 286"/>'+
+      '<path d="M190 146 C196 200 194 250 186 286"/></g>';
+    if(k==='rolltop'||k==='expedition'){
+      var top = k==='expedition' ? 76 : 88;
+      return '<path d="M102 150 L106 '+top+' H214 L218 150 L212 268 C210 286 196 294 180 294 L140 294 C124 294 110 286 108 268 Z" fill="'+bag.dark+'"/>'+
+        '<path d="M102 150 L106 '+top+' H132 L126 294 C114 290 109 282 108 268 Z" fill="'+bag.main+'"/>'+
+        '<path d="M218 150 L214 '+top+' H190 L196 294 C206 290 211 282 212 268 Z" fill="'+bag.main+'" opacity=".7"/>'+
+        (k==='rolltop'
+          ? '<rect x="104" y="82" width="112" height="22" rx="10" fill="'+bag.main+'"/>'+
+            '<path d="M104 93 H216" stroke="'+bag.accent+'" stroke-width="3.4"/>'
+          : '<path d="M108 108 C130 82 190 82 212 108 L210 128 H110 Z" fill="'+bag.main+'"/>'+
+            '<path d="M100 268 L128 232 L148 256 L176 224 L202 254 L220 236 V294 H100 Z" fill="'+(bag.panel||bag.dark)+'"/>'+
+            '<circle cx="196" cy="214" r="9" fill="'+bag.accent+'"/>')+
+        '<rect x="92" y="222" width="17" height="48" rx="7" fill="'+bag.main+'"/>'+
+        '<rect x="211" y="222" width="17" height="48" rx="7" fill="'+bag.main+'"/>'+
+        '<rect x="95" y="200" width="11" height="28" rx="5" fill="'+bag.accent+'"/>';
+    }
+    return '';
+  }
+  function bagExtraFrontSVG(bag){
+    var k=bag.style;
+    if(k==='drawstring') return '<g fill="none" stroke="'+bag.accent+'" stroke-width="3.4">'+
+      '<path d="M130 112 C122 160 122 220 132 282"/><path d="M190 112 C198 160 198 220 188 282"/></g>';
+    if(k==='rolltop'||k==='expedition') return '<g fill="none" stroke="'+bag.main+'" stroke-width="12">'+
+      '<path d="M128 108 C121 150 120 200 126 246"/><path d="M192 108 C199 150 200 200 194 246"/></g>'+
+      '<g fill="none" stroke="'+bag.accent+'" stroke-width="2.6">'+
+      '<path d="M128 108 C121 150 120 200 126 246"/><path d="M192 108 C199 150 200 200 194 246"/></g>'+
+      '<path d="M124 182 H196" stroke="'+bag.dark+'" stroke-width="7"/>'+
+      '<rect x="151" y="175" width="18" height="15" rx="3" fill="#22283f"/>'+
+      '<path d="M124 238 H196" stroke="'+bag.dark+'" stroke-width="6"/>';
+    if(k==='tote') return '<ellipse cx="62" cy="512" rx="48" ry="7" fill="#000" opacity=".4"/>'+
+      '<g fill="none" stroke="'+bag.dark+'" stroke-width="5"><path d="M38 438 C38 404 52 392 62 392 C72 392 86 404 86 438"/></g>'+
+      '<path d="M22 436 H102 L96 512 H28 Z" fill="'+bag.main+'"/>'+
+      '<path d="M22 436 H44 L42 512 H28 Z" fill="'+bag.light+'" opacity=".7"/>'+
+      '<rect x="22" y="436" width="80" height="12" fill="'+bag.dark+'"/>'+
+      '<circle cx="62" cy="478" r="15" fill="none" stroke="'+bag.accent+'" stroke-width="3.4"/>'+
+      '<path d="M52 478 h6 l3-7 5 13 3-6 h5" fill="none" stroke="'+bag.accent+'" stroke-width="2.6" stroke-linejoin="round"/>';
+    if(k==='shoebag') return '<ellipse cx="262" cy="512" rx="50" ry="7" fill="#000" opacity=".4"/>'+
+      '<path d="M218 452 C218 436 232 428 262 428 C292 428 306 436 306 452 L302 506 C300 514 292 516 284 516 L240 516 C232 516 224 514 222 506 Z" fill="'+bag.main+'"/>'+
+      '<path d="M236 428 C240 408 284 408 288 428" fill="none" stroke="'+bag.dark+'" stroke-width="6"/>'+
+      '<path d="M220 462 H304" stroke="'+bag.dark+'" stroke-width="4"/>'+
+      '<g fill="'+bag.accent+'">'+[238,254,270,286].map(function(x){
+        return '<circle cx="'+x+'" cy="488" r="3.4"/><circle cx="'+x+'" cy="500" r="3.4"/>'; }).join('')+'</g>'+
+      '<rect x="244" y="470" width="36" height="8" rx="4" fill="'+bag.accent+'"/>';
+    if(k==='belt') return '<path d="M116 238 C146 230 176 230 204 238 L204 250 C176 242 146 242 116 250 Z" fill="'+bag.dark+'"/>'+
+      '<path d="M128 240 C146 232 176 232 192 240 C198 254 196 272 186 280 C168 288 150 288 134 280 C124 270 122 254 128 240 Z" fill="'+bag.main+'"/>'+
+      '<path d="M130 254 C150 247 172 247 192 254" fill="none" stroke="'+bag.dark+'" stroke-width="3.6"/>'+
+      '<circle cx="188" cy="255" r="3.6" fill="#dfe6ff"/>'+
+      '<path d="M142 272 h36" stroke="'+bag.accent+'" stroke-width="3.4" stroke-linecap="round"/>';
+    return '';
+  }
+
   /* ---------- backgrounds ---------- */
   function bgSVG(item, u){
     var kind = item.art;
     var sky = {
       gym:['#1b2450','#111832','#0c1122'], track:['#14224a','#0e1834','#0a0f20'],
       studio:['#26205a','#181540','#100e2c'], city:['#101c40','#0d1530','#090e1e'],
-      summit:['#3a2a63','#1d1c4a','#10142e']
+      summit:['#3a2a63','#1d1c4a','#10142e'], court:['#1a2148','#141a3a','#0e1229'],
+      library:['#191438','#130f2e','#0d0a20'], pool:['#0e2a44','#0c2238','#091a2c'],
+      climb:['#1c2248','#151a38','#0f1329'], trail:['#2a2a5e','#1a1e48','#10142e'],
+      tunnel:['#0d1229','#0b0f22','#080b18'], river:['#101c40','#0d1530','#090e1e'],
+      aurora:['#141040','#0f1234','#0a0e24']
     }[kind] || ['#1b2450','#111832','#0c1122'];
     var s = '<defs><linearGradient id="sky'+u+'" x1="0" y1="0" x2="0" y2="1">'+
       '<stop offset="0" stop-color="'+sky[0]+'"/><stop offset=".55" stop-color="'+sky[1]+'"/>'+
       '<stop offset="1" stop-color="'+sky[2]+'"/></linearGradient></defs>'+
       '<rect width="320" height="540" fill="url(#sky'+u+')"/>';
+    var extraBg = bgExtraSVG(kind);
+    if(extraBg) return s + extraBg +
+      '<ellipse cx="160" cy="510" rx="86" ry="11" fill="#000" opacity=".38"/>';
     if(kind==='gym'){
       /* arched window glow, wall panels, a rack and bench in silhouette */
       s += '<ellipse cx="160" cy="180" rx="150" ry="190" fill="#3fd8e8" opacity=".07"/>'+
@@ -765,7 +1844,7 @@
         '<path d="M234 486 C244 410 226 340 236 262" stroke="#ff9a7a" stroke-width="2.5" opacity=".6"/></g>'+
         '<g fill="#bdf3fa">'+[[70,180],[250,150],[58,330],[264,310],[92,70],[228,52]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3"/>';}).join('')+'</g>';
     }
-    return '';
+    return effectExtraSVG(item);
   }
 
   /* ---------- body geometry ----------
@@ -830,7 +1909,7 @@
 
   function sleeveSVG(top, side){
     if(side==='R' && top.style!=='tee'){
-      var d=top, r='';
+      var d=sleeveColors(top), r='';
       r += '<path d="M192 110 C214 112 232 126 239 148 C244 170 245 194 243 208 C238 234 232 254 228 268 L208 264 C212 240 215 220 214 207 C210 182 202 156 193 138 C189 128 188 117 192 110 Z" fill="'+d.main+'"/>';
       r += '<path d="M192 110 C214 112 232 126 239 148 C243 170 244 194 243 208 C238 234 232 254 228 268 L221 267 C229 212 228 148 210 115 Z" fill="'+d.dark+'" opacity=".55"/>';
       r += '<g fill="none" stroke="'+d.dark+'" stroke-width="1.8" opacity=".8"><path d="M216 201 C226 205 235 204 242 200"/><path d="M214 217 C224 221 233 220 240 216"/></g>';
@@ -838,14 +1917,15 @@
         r += '<path d="M232 130 C240 172 239 222 231 266" fill="none" stroke="'+d.accent+'" stroke-width="5"/>'+
              '<path d="M224 124 C232 168 231 220 224 265" fill="none" stroke="#f3f5ff" stroke-width="2.4" opacity=".9"/>';
       }
-      if(d.style==='long'){
+      if(d.style==='long'||d.style==='compression'){
         r += '<path d="M206 166 C218 170 231 168 240 162" fill="none" stroke="'+d.accent+'" stroke-width="2.4" opacity=".85"/>';
       }
+      r += sleevePattern(d,'R');
       r += '<path d="M211 250 L231 254 L228 268 L208 264 Z" fill="'+d.dark+'"/>';
       return r;
     }
-    var c=top, style=top.style;
-    if(style==='tee') return '';   /* short sleeves are part of the torso silhouette */
+    var c=sleeveColors(top), style=top.style;
+    if(style==='tee'||style==='polo') return '';   /* short sleeves are part of the torso silhouette */
     /* long sleeve: follows the arm, a little looser for hoodies and jackets */
     var s = '<path d="M126 112 C104 114 90 128 86 150 C83 172 83 192 85 206 '+
       'C86 230 90 252 93 '+(268)+ ' L112 270 C110 246 109 224 111 206 '+
@@ -859,9 +1939,10 @@
       s += '<path d="M90 130 C83 170 83 220 88 266" fill="none" stroke="'+c.accent+'" stroke-width="5"/>'+
            '<path d="M98 124 C91 168 91 220 95 267" fill="none" stroke="#f3f5ff" stroke-width="2.4" opacity=".9"/>';
     }
-    if(style==='long'){
+    if(style==='long'||style==='compression'){
       s += '<path d="M84 162 C93 168 106 170 117 166" fill="none" stroke="'+c.accent+'" stroke-width="2.4" opacity=".85"/>';
     }
+    s += sleevePattern(c,'L');
     /* cuff */
     s += '<path d="M88 254 L109 256 L109 270 L89 268 Z" fill="'+c.dark+'"/>'+
          '<g stroke="'+c.main+'" stroke-width="1.4" opacity=".7"><path d="M98 255 V269"/><path d="M103 255 V270"/><path d="M108 256 V270"/></g>';
@@ -871,7 +1952,7 @@
   function torsoSVG(top){
     var c=top, style=top.style;
     var hem = style==='hoodie' ? 252 : 248;
-    var body = style==='tee'
+    var body = (style==='tee'||style==='polo')
       ? 'M144 103 C131 106 117 112 107 121 '+
         'C96 128 88 140 86 154 C85 162 85 169 87 176 L115 186 '+
         'C117 174 119 163 122 154 C120 184 121 218 120 '+hem+' '+
@@ -885,12 +1966,24 @@
         'C205 113 190 106 176 103 '+
         'C171 112 149 112 144 103 Z';
     var s='';
-    if(style==='hoodie'){
+    if(style==='hoodie'||style==='windbreaker'){
       /* hood resting behind the neck and shoulders */
       s += '<path d="M126 128 C118 102 132 84 160 84 C188 84 202 102 194 128 C186 116 174 110 160 110 C146 110 134 116 126 128 Z" fill="'+c.dark+'"/>'+
            '<path d="M132 122 C128 102 140 90 160 90 C180 90 192 102 188 122 C180 112 171 108 160 108 C149 108 140 112 132 122 Z" fill="'+c.main+'"/>';
     }
     s += '<path d="'+body+'" fill="'+c.main+'"/>';
+    var tu = ++svgUid;
+    if(c.pattern){
+      s += '<clipPath id="to'+tu+'"><path d="'+body+'"/></clipPath>'+
+        '<g clip-path="url(#to'+tu+')">'+torsoPattern(c,tu)+'</g>';
+    }
+    if(style==='vest'){
+      /* long sleeve underneath, then two zip vest panels over it */
+      s += '<path d="'+body+'" fill="'+c.under+'"/>'+
+        '<path d="M126 104 C112 110 106 124 111 144 C117 174 120 212 120 248 L161 248 L161 110 C148 102 136 100 126 104 Z" fill="'+c.main+'"/>'+
+        '<path d="M194 104 C208 110 214 124 209 144 C203 174 200 212 200 248 L159 248 L159 110 C172 102 184 100 194 104 Z" fill="'+c.main+'"/>'+
+        '<path d="M126 104 C112 110 106 124 111 144 C114 162 118 190 120 248 L132 248 C128 196 126 146 134 108 Z" fill="'+c.light+'" opacity=".7"/>';
+    }
     /* light from the left, shade at the sides, soft folds */
     s += '<path d="M144 103 C130 106 116 113 107 123 C113 150 118 180 120 210 C121 224 120 236 120 '+hem+' L136 '+hem+' C132 198 132 148 141 108 Z" fill="'+c.light+'" opacity=".38"/>';
     s += '<path d="M213 123 C207 150 202 180 200 210 C199 224 200 236 200 '+hem+' L186 '+hem+' C190 200 192 150 197 112 C204 115 209 118 213 123 Z" fill="'+c.dark+'" opacity=".48"/>';
@@ -900,14 +1993,14 @@
     /* chest shape, kept subtle */
     s += '<path d="M128 158 C142 166 178 166 194 158 C186 172 136 172 128 158 Z" fill="'+c.dark+'" opacity=".28"/>';
 
-    if(style==='tee'){
+    if(style==='tee'||style==='polo'){
       s += '<path d="M87 176 L115 186 L113 193 L88 183 Z" fill="'+c.dark+'"/>'+
         '<path d="M237 178 L206 187 L208 194 L236 185 Z" fill="'+c.dark+'"/>'+
         '<g fill="none" stroke="'+c.dark+'" stroke-width="2.2" opacity=".8">'+
         '<path d="M112 118 C106 132 104 146 106 160"/><path d="M208 118 C214 132 216 146 214 160"/></g>'+
         '<path d="M107 121 C96 128 88 140 86 154 C86 160 86 166 87 172 C92 148 100 132 114 122 Z" fill="'+c.light+'" opacity=".8"/>';
     }
-    if(style==='tee'||style==='long'){
+    if(style==='tee'||style==='long'||style==='compression'||style==='crew'){
       /* ribbed crew collar */
       s += '<path d="M142 101 C148 114 172 114 178 101 C176 121 144 121 142 101 Z" fill="'+c.dark+'"/>'+
            '<path d="M145 104 C151 113 169 113 175 104" fill="none" stroke="'+c.accent+'" stroke-width="2.2"/>';
@@ -921,7 +2014,7 @@
         s += '<circle cx="160" cy="186" r="15" fill="none" stroke="'+c.accent+'" stroke-width="3.4"/>'+
              '<circle cx="160" cy="186" r="8" fill="none" stroke="'+c.accent+'" stroke-width="2.2" opacity=".65"/>';
       }
-      if(style==='long'){
+      if(style==='long'||style==='compression'){
         s += '<g fill="none" stroke="'+c.accent+'" stroke-width="2.2" opacity=".8">'+
           '<path d="M126 132 C138 142 144 158 146 178"/><path d="M194 132 C182 142 176 158 174 178"/></g>';
       }
@@ -956,6 +2049,39 @@
         '<g fill="none" stroke="'+c.dark+'" stroke-width="2.4"><path d="M126 212 L142 204"/><path d="M194 212 L178 204"/></g>'+
         '<path d="M120 236 H200 V248 H120 Z" fill="'+c.dark+'"/>';
     }
+    if(style==='polo'){
+      s += '<path d="M142 100 L160 126 L148 132 L136 108 Z" fill="'+c.dark+'"/>'+
+        '<path d="M178 100 L160 126 L172 132 L184 108 Z" fill="'+c.dark+'"/>'+
+        '<rect x="154" y="122" width="12" height="42" fill="'+c.dark+'" opacity=".75"/>'+
+        '<g fill="#e9edff"><circle cx="160" cy="132" r="2.6"/><circle cx="160" cy="146" r="2.6"/><circle cx="160" cy="160" r="2.6"/></g>'+
+        '<circle cx="186" cy="152" r="7" fill="none" stroke="'+c.accent+'" stroke-width="2.6"/>'+
+        '<path d="M120 241 H200" stroke="'+c.dark+'" stroke-width="2.4"/>';
+    }
+    if(style==='crew'){
+      s += '<path d="M150 118 L160 134 L170 118" fill="none" stroke="'+c.dark+'" stroke-width="2.6"/>'+
+        '<path d="M120 232 H200 V248 H120 Z" fill="'+c.dark+'"/>'+
+        '<g stroke="'+c.main+'" stroke-width="1.6">'+[130,142,154,166,178,190].map(function(x){return '<path d="M'+x+' 233 V247"/>';}).join('')+'</g>'+
+        '<circle cx="160" cy="182" r="14" fill="none" stroke="'+c.accent+'" stroke-width="3"/>'+
+        '<path d="M150 182 h6 l3-7 4 13 3-6 h5" fill="none" stroke="'+c.accent+'" stroke-width="2.4" stroke-linejoin="round"/>';
+    }
+    if(style==='vest'){
+      s += '<path d="M160 108 V248" stroke="#e9edff" stroke-width="3.2"/>'+
+        '<g stroke="'+c.dark+'" stroke-width="1.3">'+[124,142,160,178,196,214,232].map(function(y){return '<path d="M156 '+y+' H164"/>';}).join('')+'</g>'+
+        '<rect x="156" y="114" width="8" height="14" rx="3" fill="#e9edff"/>'+
+        '<g fill="none" stroke="'+c.dark+'" stroke-width="2.8"><path d="M111 144 C108 124 114 110 126 104"/>'+
+        '<path d="M209 144 C212 124 206 110 194 104"/></g>'+
+        '<rect x="126" y="196" width="24" height="30" rx="4" fill="none" stroke="'+c.dark+'" stroke-width="2.6"/>'+
+        '<rect x="170" y="196" width="24" height="30" rx="4" fill="none" stroke="'+c.dark+'" stroke-width="2.6"/>'+
+        '<path d="M126 150 H148 M172 150 H194" stroke="'+c.accent+'" stroke-width="3.4"/>';
+    }
+    if(style==='windbreaker'){
+      s += '<path d="M141 98 H179 L177 120 H143 Z" fill="'+c.dark+'"/>'+
+        '<path d="M160 102 V248" stroke="#e9edff" stroke-width="3.2"/>'+
+        '<g stroke="'+c.dark+'" stroke-width="1.3" opacity=".8">'+[120,138,156,174,192,210,228].map(function(y){return '<path d="M156 '+y+' H164"/>';}).join('')+'</g>'+
+        '<rect x="156" y="112" width="8" height="14" rx="3" fill="#e9edff"/>'+
+        '<g fill="none" stroke="'+c.dark+'" stroke-width="2.6"><path d="M124 208 L142 198"/><path d="M196 208 L178 198"/></g>'+
+        '<path d="M120 236 H200 V248 H120 Z" fill="'+c.dark+'"/>';
+    }
     return s;
   }
 
@@ -972,15 +2098,27 @@
         g += '<path d="M121 250 C115 300 111 340 110 372 C108 410 108 444 109 476 L117 476 C114 400 117 320 128 252 Z" fill="#2a3152" opacity=".8"/>';
         g += '<path d="M117 232 C112 272 109 306 110 338 L147 342 C150 312 154 284 159 262 L159 232 Z" fill="'+c.main+'"/>';
         g += '<path d="M117 232 C112 272 109 306 110 338 L121 339 C119 300 122 264 128 234 Z" fill="'+c.light+'" opacity=".7"/>';
+        if(c.pattern==='colorblock'){
+          g += '<path d="M110 302 L153 306 L147 342 L110 338 Z" fill="'+c.panel+'"/>'+
+            '<path d="M110 302 L153 306" stroke="'+c.accent+'" stroke-width="4"/>';
+        }
         g += '<path d="M110 328 L147 332 L147 342 L110 338 Z" fill="'+c.dark+'"/>';
         g += '<path d="M114 240 C110 278 108 308 109 336" fill="none" stroke="'+c.accent+'" stroke-width="4"/>';
         g += '<path d="M122 258 L140 249" stroke="'+c.dark+'" stroke-width="2.4" fill="none"/>';
         return g+'</g>';
       }
-      var wide = style==='track' ? 4 : style==='cargo' ? 3 : 0;
+      var wide = style==='wide' ? 9 : style==='track' ? 4 : style==='cargo' ? 3 : style==='compression' ? -1 : 0;
       g += '<path d="M'+(121-wide)+' 238 C117 290 113 332 '+(112-wide)+' 370 '+
         'C111 408 111 444 '+(112-(style==='track'?2:0))+' 478 L138 478 '+
         'C139 442 141 406 143 372 C146 330 152 290 159 262 L159 238 Z" fill="'+c.main+'"/>';
+      if(c.pattern){
+        var lu = ++svgUid;
+        var legClip = 'M'+(121-wide)+' 238 C117 290 113 332 '+(112-wide)+' 370 '+
+          'C111 408 111 444 '+(112-(style==='track'?2:0))+' 478 L138 478 '+
+          'C139 442 141 406 143 372 C146 330 152 290 159 262 L159 238 Z';
+        g += '<clipPath id="lg'+lu+'"><path d="'+legClip+'"/></clipPath>'+
+          '<g clip-path="url(#lg'+lu+')">'+legPattern(c,lu)+'</g>';
+      }
       g += '<path d="M'+(120-wide)+' 238 C113 282 108 326 '+(108-wide)+' 368 C106 404 106 442 107 478 L116 478 C112 396 114 310 127 240 Z" fill="'+c.light+'" opacity=".6"/>';
       g += '<path d="M159 262 C151 290 144 330 140 372 C137 406 135 442 134 478 L127 478 C128 400 135 318 152 258 Z" fill="'+c.dark+'" opacity=".8"/>';
       /* knee + fabric folds */
@@ -989,7 +2127,7 @@
         '<path d="M109 424 C117 429 127 429 134 425" opacity=".5"/></g>';
       /* pocket */
       g += '<path d="M121 256 L140 247" stroke="'+c.dark+'" stroke-width="2.6" fill="none"/>';
-      if(style==='track'){
+      if(style==='track' && !c.pattern){
         g += '<path d="M114 240 C108 320 105 400 106 476" fill="none" stroke="'+c.accent+'" stroke-width="5"/>'+
              '<path d="M122 240 C116 320 113 400 114 476" fill="none" stroke="#f3f5ff" stroke-width="2.2" opacity=".85"/>';
       }
@@ -998,10 +2136,14 @@
              '<path d="M105 329 H137" stroke="'+c.dark+'" stroke-width="2.4"/>'+
              '<circle cx="121" cy="335" r="2.6" fill="'+c.accent+'"/>';
       }
-      if(style==='tech'){
+      if(style==='tech' && !c.pattern){
         g += '<g fill="none" stroke="'+c.accent+'" stroke-width="2.2" opacity=".85">'+
           '<path d="M109 340 C120 348 133 348 142 342"/><path d="M107 446 L134 446"/></g>'+
           '<rect x="128" y="262" width="5" height="26" rx="2.5" fill="'+c.dark+'"/>';
+      }
+      if(style==='wide'){
+        g += '<path d="M100 458 H140 L139 478 H102 Z" fill="'+c.dark+'"/>'+
+             '<path d="M104 300 C112 340 112 400 106 456" fill="none" stroke="'+c.dark+'" stroke-width="2.4" opacity=".7"/>';
       }
       if(style==='joggers'||style==='cargo'||style==='tech'){
         g += '<path d="M106 458 H135 L134 478 H107 Z" fill="'+c.dark+'"/>'+
@@ -1021,22 +2163,85 @@
   }
 
   function shoeSVG(shoes, side){
-    var c=shoes;
+    var c=shoes, k=c.style||'trainer', panel=c.panel||c.dark;
     var t = side==='R' ? ' transform="translate(320 0) scale(-1 1)"' : '';
-    /* front three-quarter trainer: collar, laces, toe box, sole */
-    return '<g'+t+'><g transform="translate(-5 0) rotate(-3 125 490)">'+
-      '<path d="M108 502 C105 490 108 480 114 473 L136 473 C142 480 144 491 142 502 Z" fill="'+c.main+'"/>'+
-      '<path d="M108 502 C105 490 108 480 114 473 L121 473 C116 482 114 492 115 502 Z" fill="'+c.light+'"/>'+
-      '<path d="M136 473 C142 480 144 491 142 502 L134 502 C135 492 135 482 132 473 Z" fill="'+c.dark+'" opacity=".8"/>'+
-      '<ellipse cx="125" cy="474" rx="11" ry="4.5" fill="'+c.dark+'"/>'+
-      '<path d="M117 476 L133 476 L130 490 H120 Z" fill="'+c.dark+'" opacity=".55"/>'+
-      '<g stroke="#f3f5ff" stroke-width="2.6" stroke-linecap="round">'+
-      '<path d="M118 479 H132"/><path d="M119 484 H131"/><path d="M120 489 H130"/></g>'+
-      '<path d="M109 494 C118 489 134 489 142 494" fill="none" stroke="'+c.accent+'" stroke-width="3.4"/>'+
-      '<path d="M106 500 H144 C146 500 147 502 146 505 C145 508 142 509 138 509 H112 C107 509 104 507 104 504 C104 501 105 500 106 500 Z" fill="#eef1ff"/>'+
-      '<path d="M104 505 H146" stroke="'+c.accent+'" stroke-width="2.6"/>'+
-      '</g></g>';
+    var u = ++svgUid;
+    var top = k==='hightop' ? 448 : k==='chunky' ? 468 : 473;
+    var s = '<g'+t+'><g transform="translate(-5 0) rotate(-3 125 490)">';
+    var upper = 'M108 502 C105 '+(top+16)+' 108 '+(top+6)+' 114 '+top+' L136 '+top+
+      ' C142 '+(top+6)+' 144 '+(top+18)+' 142 502 Z';
+    if(c.pattern==='gradient'){
+      s += '<defs><linearGradient id="sh'+u+'" x1="0" y1="0" x2="1" y2="1">'+
+        '<stop offset="0" stop-color="'+c.light+'"/><stop offset=".55" stop-color="'+panel+'"/>'+
+        '<stop offset="1" stop-color="'+c.accent+'"/></linearGradient></defs>';
+    }
+    s += '<path d="'+upper+'" fill="'+(c.pattern==='gradient'?'url(#sh'+u+')':c.main)+'"/>';
+    s += '<clipPath id="shc'+u+'"><path d="'+upper+'"/></clipPath><g clip-path="url(#shc'+u+')">';
+    s += '<path d="M108 502 C105 '+(top+16)+' 108 '+(top+6)+' 114 '+top+' L121 '+top+
+      ' C116 '+(top+10)+' 114 492 115 502 Z" fill="'+c.light+'" opacity=".85"/>';
+    s += '<path d="M136 '+top+' C142 '+(top+6)+' 144 '+(top+18)+' 142 502 L134 502 C135 492 135 '+(top+10)+' 132 '+top+' Z" fill="'+c.dark+'" opacity=".75"/>';
+    if(k==='knit'){
+      var knit='';
+      for(var y=top+6;y<502;y+=5) knit+='<path d="M104 '+y+' C116 '+(y-4)+' 134 '+(y+4)+' 148 '+y+'"/>';
+      s += '<g fill="none" stroke="'+(c.pattern==='prism'?c.accent:c.dark)+'" stroke-width="1.7" opacity=".75">'+knit+'</g>';
+    }
+    if(c.pattern==='prism' && k!=='knit'){
+      s += '<path d="M104 502 L125 '+top+' L132 502 Z" fill="'+panel+'"/>'+
+           '<path d="M125 '+top+' L148 502 L132 502 Z" fill="'+(c.accent2||c.accent)+'"/>';
+    }
+    if(c.pattern==='retro'){
+      s += '<rect x="102" y="'+(top+18)+'" width="48" height="8" fill="'+panel+'"/>'+
+           '<rect x="102" y="'+(top+28)+'" width="48" height="5" fill="'+c.accent+'"/>';
+    }
+    if(c.pattern==='reflective'){
+      s += '<rect x="102" y="482" width="48" height="7" fill="'+c.accent+'"/>'+
+           '<rect x="102" y="493" width="48" height="4" fill="'+panel+'"/>';
+    }
+    if(c.pattern==='circuit'){
+      s += '<g fill="none" stroke="'+c.accent+'" stroke-width="1.8"><path d="M112 498 V484 H126 V476"/>'+
+           '<path d="M138 498 V488 H128"/></g><circle cx="126" cy="476" r="2.6" fill="'+panel+'"/>';
+    }
+    if(k==='court'||k==='trail'){
+      s += '<path d="M104 490 C116 484 136 484 148 490 L148 504 H104 Z" fill="'+panel+'"/>'+
+           '<path d="M104 490 C116 484 136 484 148 490" fill="none" stroke="'+c.accent+'" stroke-width="2.6"/>';
+    }
+    s += '</g>';
+    s += '<ellipse cx="125" cy="'+(top+1)+'" rx="11" ry="4.5" fill="'+c.dark+'"/>';
+    if(k==='hightop'){
+      s += '<path d="M107 464 C118 460 134 460 143 464 L143 476 C132 472 118 472 107 476 Z" fill="'+panel+'"/>'+
+           '<rect x="119" y="462" width="13" height="12" rx="3" fill="#22283f"/>'+
+           '<rect x="123" y="465" width="5" height="6" fill="'+c.accent+'"/>';
+    }
+    if(k==='slipon'){
+      s += '<path d="M112 478 C120 472 132 472 139 478" fill="none" stroke="'+c.accent+'" stroke-width="4"/>'+
+           '<rect x="121" y="458" width="7" height="16" rx="3.5" fill="'+c.accent+'"/>';
+    } else {
+      var ly = k==='hightop' ? 480 : top+6;
+      s += '<path d="M117 '+(ly-3)+' L133 '+(ly-3)+' L130 '+(ly+13)+' H120 Z" fill="'+c.dark+'" opacity=".5"/>'+
+        '<g stroke="#f3f5ff" stroke-width="2.6" stroke-linecap="round">'+
+        '<path d="M118 '+ly+' H132"/><path d="M119 '+(ly+5)+' H131"/><path d="M120 '+(ly+10)+' H130"/></g>';
+    }
+    s += '<path d="M109 494 C118 489 134 489 142 494" fill="none" stroke="'+c.accent+'" stroke-width="3.2"/>';
+    if(k==='racer'){
+      s += '<path d="M102 500 C116 492 136 492 148 499 C150 506 144 512 132 513 L114 513 C104 512 100 507 102 500 Z" fill="#eef1ff"/>'+
+           '<path d="M104 506 C120 500 138 501 148 505" fill="none" stroke="'+panel+'" stroke-width="4.4"/>'+
+           '<path d="M106 510 H144" stroke="'+c.accent+'" stroke-width="2.6"/>';
+    } else if(k==='chunky'){
+      s += '<path d="M100 496 H150 C154 496 156 502 153 508 C150 514 142 515 132 515 H114 C104 515 98 510 100 496 Z" fill="#eef1ff"/>'+
+           '<path d="M100 504 C116 498 136 510 154 503 L153 510 C136 516 116 506 101 511 Z" fill="'+c.accent+'"/>'+
+           '<circle cx="140" cy="503" r="5" fill="'+panel+'"/>';
+    } else if(k==='trail'){
+      s += '<path d="M104 500 H146 C149 500 150 505 147 509 H106 C102 508 102 502 104 500 Z" fill="#22283f"/>'+
+        '<g fill="#22283f">'+[108,120,132,142].map(function(x){
+          return '<rect x="'+x+'" y="508" width="7" height="7" rx="2"/>'; }).join('')+'</g>'+
+        '<path d="M104 504 H148" stroke="'+c.accent+'" stroke-width="2.6"/>';
+    } else {
+      s += '<path d="M106 500 H144 C146 500 147 502 146 505 C145 508 142 509 138 509 H112 C107 509 104 507 104 504 C104 501 105 500 106 500 Z" fill="#eef1ff"/>'+
+           '<path d="M104 505 H146" stroke="'+c.accent+'" stroke-width="2.6"/>';
+    }
+    return s + '</g></g>';
   }
+
 
   function neckSVG(){
     return '<path d="M149 84 H171 L173 110 C180 114 186 118 190 124 L130 124 C134 118 140 114 147 110 Z" fill="'+SKIN.shade+'"/>'+
@@ -1089,8 +2294,10 @@
   function hatSVG(hat){
     if(!hat || hat.style==='none') return '';
     var c=hat;
-    if(c.style==='beanie'){
-      return '<path d="M133 58 C131 34 143 22 160 22 C177 22 189 34 187 58 Z" fill="'+c.main+'"/>'+
+    if(['headband','visor','skullcap','bucket'].indexOf(c.style)>=0) return hatExtraSVG(c);
+    if(c.style==='beanie'||c.style==='pom'){
+      return (c.style==='pom' ? hatExtraSVG(c) : '')+
+        '<path d="M133 58 C131 34 143 22 160 22 C177 22 189 34 187 58 Z" fill="'+c.main+'"/>'+
         '<path d="M133 58 C131 34 143 22 160 22 C148 26 141 40 141 58 Z" fill="'+c.light+'" opacity=".7"/>'+
         '<g stroke="'+c.dark+'" stroke-width="1.6" opacity=".7" fill="none">'+
         [146,154,162,170,178].map(function(x){return '<path d="M'+x+' 26 C'+(x-2)+' 36 '+(x-2)+' 46 '+x+' 56"/>';}).join('')+'</g>'+
@@ -1099,7 +2306,7 @@
         '<rect x="172" y="55" width="12" height="7" rx="2" fill="'+c.accent+'"/>';
     }
     /* cap, worn forwards: crown, panels, curved brim toward the viewer */
-    return '<path d="M134 56 C132 34 144 23 160 23 C176 23 188 34 186 56 Z" fill="'+c.main+'"/>'+
+    var capArt = '<path d="M134 56 C132 34 144 23 160 23 C176 23 188 34 186 56 Z" fill="'+c.main+'"/>'+
       '<path d="M134 56 C132 34 144 23 160 23 C149 27 142 40 142 56 Z" fill="'+c.light+'" opacity=".75"/>'+
       '<g fill="none" stroke="'+c.dark+'" stroke-width="1.8" opacity=".85">'+
       '<path d="M160 24 V56"/><path d="M160 24 C150 32 145 43 144 56"/><path d="M160 24 C170 32 175 43 176 56"/></g>'+
@@ -1108,10 +2315,38 @@
         '<path d="M150 45 H156 l2.5-5 4 10 2.5-5 h6" fill="none" stroke="'+c.accent+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>')+
       '<path d="M128 62 C136 54 148 51 160 51 C172 51 184 54 192 62 C186 69 174 72 160 72 C146 72 134 69 128 62 Z" fill="'+c.dark+'"/>'+
       '<path d="M132 61 C140 55 150 53 160 53 C170 53 180 55 188 61 C180 66 170 68 160 68 C150 68 140 66 132 61 Z" fill="'+c.main+'"/>';
+    if(c.style==='trucker'){
+      var mesh='';
+      for(var my=32;my<54;my+=6){ for(var mx=137;mx<150;mx+=6){
+        mesh+='<circle cx="'+mx+'" cy="'+my+'" r="1.4" fill="'+c.dark+'"/>'+
+              '<circle cx="'+(320-mx)+'" cy="'+my+'" r="1.4" fill="'+c.dark+'"/>'; } }
+      capArt += mesh+'<rect x="147" y="34" width="26" height="17" rx="4" fill="#f3f5ff"/>'+
+        '<path d="M152 42.5 h6 l2.5-5 4 10 2.5-5 h4" fill="none" stroke="'+c.accent+'" stroke-width="2.2" stroke-linejoin="round"/>';
+    }
+    if(c.style==='snapback'){
+      capArt += '<path d="M124 58 H196 L198 70 C176 76 144 76 122 70 Z" fill="'+c.dark+'"/>'+
+        '<path d="M124 58 H196" stroke="'+c.accent+'" stroke-width="3"/>';
+    }
+    if(c.pattern==='reflective'){
+      capArt += '<path d="M128 62 C146 72 174 72 192 62" fill="none" stroke="'+c.accent+'" stroke-width="4"/>'+
+        '<path d="M136 44 C150 38 170 38 184 44" fill="none" stroke="'+c.accent+'" stroke-width="3"/>';
+    }
+    if(c.pattern==='retro'){
+      capArt += '<path d="M133 48 C148 42 172 42 187 48 L187 56 C172 50 148 50 133 56 Z" fill="'+c.panel+'"/>'+
+        '<path d="M128 62 C146 72 174 72 192 62" fill="none" stroke="'+c.accent+'" stroke-width="4"/>';
+    }
+    if(c.pattern==='gradient'){
+      capArt += '<path d="M134 46 C150 39 170 39 186 46 L186 58 C170 52 150 52 134 58 Z" fill="'+c.panel+'" opacity=".92"/>'+
+        '<g fill="#e8f6ff">'+[[146,34],[168,29],[178,40]].map(function(q){
+          return '<path d="'+starPath(q[0],q[1],3.6)+'"/>'; }).join('')+'</g>';
+    }
+    return capArt;
   }
 
   function glassesSVG(g){
     if(!g || g.style==='none') return '';
+    var extraGlasses = glassesExtraSVG(g);
+    if(extraGlasses) return extraGlasses;
     if(g.style==='clear'){
       return '<g fill="rgba(190,230,245,.14)" stroke="#22283f" stroke-width="2.6">'+
         '<rect x="139" y="61" width="20" height="16" rx="5"/><rect x="161" y="61" width="20" height="16" rx="5"/></g>'+
@@ -1124,22 +2359,35 @@
       '<path d="M139 63 H157 C157 71 154 76 148 76 C142 76 139 71 139 63 Z" fill="'+g.main+'" opacity=".92"/>'+
       '<path d="M163 63 H181 C181 71 178 76 172 76 C166 76 163 71 163 63 Z" fill="'+g.main+'" opacity=".92"/>'+
       '<path d="M142 74 L151 64 M167 74 L176 64" stroke="#eafcff" stroke-width="3" opacity=".75"/>'+
-      '<rect x="135" y="58" width="50" height="4.5" rx="2.2" fill="#141a2e"/>';
+      '<rect x="135" y="58" width="50" height="4.5" rx="2.2" fill="#141a2e"/>'+
+      (g.pattern==='gradient'
+        ? '<path d="M139 70 C146 66 152 66 157 69 C156 75 152 77 148 77 C143 77 140 74 139 70 Z" fill="'+g.panel+'"/>'+
+          '<path d="M163 70 C170 66 176 66 181 69 C180 75 176 77 172 77 C167 77 164 74 163 70 Z" fill="'+g.accent+'" opacity=".85"/>'
+        : '');
   }
 
   function bagBackSVG(bag){
     if(!bag) return '';
+    var extraBack = bagExtraBackSVG(bag);
+    if(extraBack) return extraBack;
     if(bag.style==='backpack'){
       return '<path d="M104 150 C100 128 112 112 132 108 L188 108 C208 112 220 128 216 150 L212 252 C211 272 198 282 182 282 L138 282 C122 282 109 272 108 252 Z" fill="'+bag.dark+'"/>'+
         '<path d="M104 150 C100 128 112 112 132 108 L146 108 C128 116 118 134 118 160 L120 280 C113 276 109 266 108 252 Z" fill="'+bag.main+'"/>'+
         '<path d="M216 150 C220 128 208 112 188 108 L176 108 C194 116 203 134 203 160 L201 280 C208 276 211 266 212 252 Z" fill="'+bag.main+'" opacity=".65"/>'+
         '<rect x="96" y="216" width="16" height="44" rx="7" fill="'+bag.main+'"/><rect x="208" y="216" width="16" height="44" rx="7" fill="'+bag.main+'"/>'+
-        '<rect x="99" y="196" width="10" height="26" rx="5" fill="'+bag.accent+'"/><rect x="101" y="190" width="6" height="8" rx="2" fill="#dfe6ff"/>';
+        '<rect x="99" y="196" width="10" height="26" rx="5" fill="'+bag.accent+'"/><rect x="101" y="190" width="6" height="8" rx="2" fill="#dfe6ff"/>'+
+        (bag.pattern==='abstract'
+          ? '<path d="'+blobPath(100,176,30,14)+'" fill="'+bag.panel+'"/>'+
+            '<path d="'+blobPath(192,150,30,13)+'" fill="'+bag.panel+'"/>'+
+            '<path d="'+blobPath(196,252,28,12)+'" fill="#5d42ad"/>'
+          : '');
     }
     return '';
   }
   function bagFrontSVG(bag){
     if(!bag || bag.style==='none') return '';
+    var extraFront = bagExtraFrontSVG(bag);
+    if(extraFront) return extraFront;
     if(bag.style==='backpack'){
       return '<g fill="none" stroke="'+bag.main+'" stroke-width="11">'+
         '<path d="M128 112 C122 150 121 196 126 238"/><path d="M192 112 C198 150 199 196 194 238"/></g>'+
@@ -1167,7 +2415,11 @@
         '<g stroke="#dfe6ff" stroke-width="1.6">'+[240,252,264,276,288].map(function(x){return '<path d="M'+x+' 469 V475"/>';}).join('')+'</g>'+
         '<g fill="none" stroke="'+bag.dark+'" stroke-width="6"><path d="M242 512 V462 C242 444 252 436 262 436 C272 436 282 444 282 462 V512"/></g>'+
         '<path d="M236 492 H288" stroke="'+bag.accent+'" stroke-width="5"/>'+
-        '<rect x="252" y="482" width="20" height="9" rx="3" fill="#f3f5ff"/>';
+        '<rect x="252" y="482" width="20" height="9" rx="3" fill="#f3f5ff"/>'+
+        (bag.pattern==='retro'
+          ? '<path d="M222 478 H302" stroke="'+bag.panel+'" stroke-width="8"/>'+
+            '<path d="M222 502 H302" stroke="'+bag.panel+'" stroke-width="5"/>'
+          : '');
     }
     return '';
   }
@@ -1182,24 +2434,28 @@
       return item && item.slot === slot ? item : ITEM_BY_ID[DEFAULT_EQUIPPED[slot]];
     };
     var top=get('top'), bottom=get('bottom'), shoes=get('shoes'), hat=get('hat'),
-        glasses=get('glasses'), bag=get('bag'), bg=get('background'), effect=get('effect');
+        glasses=get('glasses'), bag=get('bag'), accessory=get('accessory'),
+        bg=get('background'), frame=get('frame'), effect=get('effect');
     var s = '';
     s += bgSVG(bg, u);
     s += effectSVG(effect);
     s += bagBackSVG(bag);
     s += legsSVG(bottom);
     s += shoeSVG(shoes,'L') + shoeSVG(shoes,'R');
+    s += accessorySVG(accessory,'floor');
     s += neckSVG();
     s += armSVG('L') + armSVG('R');
     s += torsoSVG(top);
-    if(top.style!=='tee'){
+    if(top.style!=='tee' && top.style!=='polo'){
       s += sleeveSVG(top,'L') + sleeveSVG(top,'R');
     }
     s += bagFrontSVG(bag);
+    s += accessorySVG(accessory,'body');
     /* Head, hat, and glasses scale together about the chin, which puts
        the head at about 1:7.2 of the whole figure. */
     s += '<g transform="translate(160 100) scale(.94) translate(-160 -100)">' +
-      headSVG() + hatSVG(hat) + glassesSVG(glasses) + '</g>';
+      headSVG() + hatSVG(hat) + glassesSVG(glasses) + accessorySVG(accessory,'head') + '</g>';
+    s += frameSVG(frame);
     var vb = opts.viewBox || '0 0 320 540';
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" role="img" aria-label="'+
       escapeHtml(opts.label||'Your athlete')+'" preserveAspectRatio="xMidYMid meet">'+s+'</svg>';
@@ -1223,8 +2479,20 @@
     termMatcher: termMatcher, linkTerms: linkTerms, shuffle: shuffle,
     EXCHANGE_XP: EXCHANGE_XP, EXCHANGE_COINS: EXCHANGE_COINS,
     SHOP_SLOTS: SHOP_SLOTS, SHOP_ITEMS: SHOP_ITEMS, ITEM_BY_ID: ITEM_BY_ID,
+    SHOP_RARITIES: SHOP_RARITIES,
     DEFAULT_EQUIPPED: DEFAULT_EQUIPPED, exchangeXP: exchangeXP,
-    buyItem: buyItem, toggleEquip: toggleEquip, characterSVG: characterSVG
+    buyItem: buyItem, toggleEquip: toggleEquip, characterSVG: characterSVG,
+    COINS_PER_CORRECT: COINS_PER_CORRECT, CHALLENGE_BONUS_COINS: CHALLENGE_BONUS_COINS,
+    COIN_RUSH_COINS: COIN_RUSH_COINS, COIN_RUSH_CORRECT: COIN_RUSH_CORRECT,
+    XP_BOOST_QUESTIONS: XP_BOOST_QUESTIONS, POWER_UPS: POWER_UPS,
+    POWER_UP_BY_ID: POWER_UP_BY_ID, STARTER_POWER_UPS: STARTER_POWER_UPS,
+    defaultActiveEffects: defaultActiveEffects, buyPowerUp: buyPowerUp,
+    activatePowerUp: activatePowerUp, useElimination: useElimination,
+    eliminateWrongChoices: eliminateWrongChoices,
+    consumeSecondChance: consumeSecondChance, grantPowerUp: grantPowerUp,
+    streakMilestoneCoins: streakMilestoneCoins, powerUpForStreak: powerUpForStreak,
+    finishRoundRewards: finishRoundRewards, filterShopItems: filterShopItems,
+    EFFECT_ANIMATIONS: EFFECT_ANIMATIONS
   };
   root.NASMQuiz = NASMQuiz;
   if (typeof module !== 'undefined' && module.exports) module.exports = NASMQuiz;
@@ -1246,6 +2514,12 @@
   var backupInValue = '';
   var termOpener = null;
   var toastTimer = null;
+  /* Shop browsing. A category is picked by default, never all 160
+     cosmetics at once: the full set is about 2.5 MB of inline SVG, which
+     a phone should not have to lay out just for opening the tab. Even
+     "All cosmetics" renders a page at a time. */
+  var shopView = { category: 'top', rarity: 'all', ownership: 'all', sort: 'price-low' };
+  var shopLimit = 36;
 
   function loadSave() {
     try {
@@ -1299,7 +2573,7 @@
       '<span class="stat stat-level" title="Level ' + li.level + ', ' + li.remaining + ' XP to the next level">' +
         '<span class="stat-label">Level</span>' + li.level + '</span>' +
       '<span class="stat stat-xp" title="Lifetime XP">' + save.lifetimeXP + '<span class="stat-label">XP</span></span>' +
-      '<span class="stat stat-coins" title="Coins. Exchange spendable XP for more in the shop.">' +
+      '<span class="stat stat-coins" title="Coins, earned on correct answers and by exchanging XP in the shop.">' +
         coinIcon() + save.coins + '</span>' +
       '<span class="stat stat-streak" title="Correct answers in a row"><span class="stat-label">Streak</span>' +
         save.currentStreak + '</span>' +
@@ -1323,8 +2597,8 @@
       '<div class="progress" role="progressbar" aria-label="Progress to level ' + (li.level + 1) +
       '" aria-valuemin="0" aria-valuemax="' + li.needForNext + '" aria-valuenow="' + li.intoLevel +
       '"><div style="width:' + Math.round(li.fraction * 100) + '%"></div></div>' +
-      '<p class="small muted" style="margin:8px 0 0">Correct answers earn 10 XP, wrong ones still earn 2, ' +
-      'and streaks add a bonus. Lifetime XP (' + save.lifetimeXP + ' so far) never goes down.</p>';
+      '<p class="small muted" style="margin:8px 0 0">Correct answers earn 10 XP and 2 coins, wrong ones still earn 2 XP, ' +
+      'and streaks add bonuses. Lifetime XP (' + save.lifetimeXP + ' so far) never goes down.</p>';
   }
 
   /* ---------- question set selector ---------- */
@@ -1389,7 +2663,7 @@
       '<strong>' + summary.label + ' set</strong> right now: ' + escapeHtml(summary.countsText) + '. ' +
       'Tap any highlighted term for a plain English definition, earn XP, and keep the streak alive. ' +
       'New chapters get added here as you finish them, and your progress carries over. ' +
-      'XP also exchanges for coins in the shop, where your athlete gets new gear.</p></section>' +
+      'Correct answers pay coins as well, and XP exchanges for more in the shop, where your athlete gets new gear and study power-ups.</p></section>' +
 
       '<div class="card level-card">' + levelBar() + '</div>' +
 
@@ -1497,12 +2771,97 @@
           choices: shuffle(q.choices.map(function (text, i) { return { text: text, original: i }; }))
         };
       }),
-      index: 0, answers: [], chosen: null, xpEarned: 0, finished: false
+      index: 0, answers: [], chosen: null, xpEarned: 0, coinsEarned: 0,
+      powerUpsEarned: [], finishRewards: null, finished: false,
+      /* Per-question power-up state. Armed boosts themselves live in the
+         save and survive a reload; which choices this question has
+         crossed out belongs to the run, which does not. */
+      eliminated: [], eliminationId: null, triedWrong: [],
+      secondChanceUsed: false, notice: null
     };
     screen = 'quiz';
     render();
     window.scrollTo(0, 0);
     var h = app.querySelector('h1'); if (h) h.focus();
+  }
+
+  /* ---------- power-ups in the quiz ---------- */
+  function powerUpIcon(item) {
+    var paths = {
+      double: '<text x="12" y="16" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor">2x</text>',
+      challenge: '<path d="M12 3l9 17H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="18" r="1.3" fill="currentColor"/>',
+      narrow: '<path d="M4 5h16l-6 7v6l-4 2v-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+      clear: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+      shield: '<path d="M12 3l7 2.5v6c0 5-3 8-7 9.5C8 19.5 5 16.5 5 11.5v-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+      second: '<path d="M19 12a7 7 0 1 1-2-4.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+      rush: '<circle cx="9" cy="14" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 14h2l1.2-2.4L11 16l1-2h1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+      boost: '<path d="M13 2L5 13.5h5L9 22l8-11.5h-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+    };
+    return '<svg class="power-icon" viewBox="0 0 24 24" aria-hidden="true">' +
+      (paths[item.icon] || paths.boost) + '</svg>';
+  }
+  /* What one power-up button should say right now: armed, blocked and
+     why, or ready. The reason is printed on the button, not hidden in a
+     tooltip a phone cannot show. */
+  function powerUpButtonState(id, answered) {
+    var a = save.activeEffects;
+    var active = {
+      'double-xp': a.doubleXP ? 'Armed for this question' : '',
+      'high-rep-challenge': a.challenge ? 'Armed for this question' : '',
+      'streak-shield': a.streakShield ? 'Armed' : '',
+      'second-chance': a.secondChance ? 'Armed' : '',
+      'coin-rush': a.coinRushCorrectLeft
+        ? 'On: ' + a.coinRushCorrectLeft + ' correct left' : '',
+      'xp-boost': a.xpBoostQuestionsLeft
+        ? 'On: ' + a.xpBoostQuestionsLeft + ' questions left' : ''
+    }[id] || '';
+    if ((id === 'clear-one' || id === 'narrow-it-down') && quiz.eliminationId) {
+      return { disabled: true, active: quiz.eliminationId === id,
+        note: quiz.eliminationId === id ? 'Used on this question' : 'One removal per question' };
+    }
+    if (active) return { disabled: true, active: true, note: active };
+    if (answered) return { disabled: true, active: false, note: 'Before you answer' };
+    if ((id === 'double-xp' || id === 'high-rep-challenge' || id === 'xp-boost') &&
+        (a.doubleXP || a.challenge || a.xpBoostQuestionsLeft > 0)) {
+      return { disabled: true, active: false, note: 'One XP boost at a time' };
+    }
+    if (!save.powerUps[id]) return { disabled: true, active: false, note: 'None left' };
+    return { disabled: false, active: false, note: '' };
+  }
+  function powerUpBar(answered) {
+    return '<section class="power-bar" aria-label="Power-ups">' +
+      '<div class="power-head"><h2>Power-ups</h2>' +
+      '<span class="small muted">Tap one before you answer. Armed boosts are saved, even if you leave.</span></div>' +
+      '<div class="power-grid">' + POWER_UPS.map(function (item) {
+        var state = powerUpButtonState(item.id, answered);
+        return '<button type="button" class="power-btn' + (state.active ? ' active' : '') +
+          '" data-action="power-up" data-id="' + item.id + '"' +
+          (state.disabled ? ' disabled' : '') +
+          ' aria-label="' + escapeHtml(item.name + '. ' + item.desc + ' You have ' +
+            save.powerUps[item.id] + '.' + (state.note ? ' ' + state.note + '.' : '')) + '">' +
+          '<span class="power-btn-top">' + powerUpIcon(item) +
+          '<span class="power-count">x' + save.powerUps[item.id] + '</span></span>' +
+          '<span class="power-name">' + escapeHtml(item.name) + '</span>' +
+          '<span class="power-short">' + escapeHtml(state.note || item.short) + '</span></button>';
+      }).join('') + '</div>' +
+      (save.activeEffects.challenge
+        ? '<p class="power-warning"><strong>High Rep Challenge armed.</strong> Right: triple XP plus 10 coins. ' +
+          'Wrong: 0 XP and 0 coins for this question, and the challenge is used up. ' +
+          'You never stake or lose coins or XP you already own.</p>' : '') +
+      '<details class="power-help"><summary>How power-ups work</summary><ul>' +
+      POWER_UPS.map(function (item) {
+        return '<li><strong>' + escapeHtml(item.name) + '.</strong> ' + escapeHtml(item.desc) +
+          ' <span class="muted">Earn one: ' + escapeHtml(item.earned) +
+          ' Or buy one for ' + item.price + ' coins.</span></li>';
+      }).join('') +
+      '<li><strong>Stacking.</strong> One XP multiplier at a time, so Double XP, High Rep Challenge, ' +
+      'and XP Boost never pile onto the same question. Coin Rush may run with any of them. ' +
+      'One choice removal per question. Second Chance catches a wrong attempt first; the Streak ' +
+      'Shield only matters if the final answer is still wrong.</li></ul></details></section>';
+  }
+  function resetQuestionPowerUps() {
+    quiz.eliminated = []; quiz.eliminationId = null; quiz.triedWrong = [];
+    quiz.secondChanceUsed = false; quiz.notice = null;
   }
 
   function renderQuiz() {
@@ -1523,6 +2882,8 @@
       questionSetLabel(quiz.questionSet) + ' set</p>' +
       '<span class="chapter-tag">' + escapeHtml(labelFor(q)) + '</span>' +
       '<h1 class="question-text" tabindex="-1">' + terms(q.q) + '</h1>' +
+      powerUpBar(answered) +
+      (quiz.notice ? '<p class="quiz-notice" role="status">' + escapeHtml(quiz.notice) + '</p>' : '') +
       '<div class="choices">' + item.choices.map(function (choice, i) {
         var cls = 'choice', note = '', mark = letters[i] || String(i + 1);
         if (answered && choice.original === q.answer) {
@@ -1532,12 +2893,23 @@
           cls += ' wrong locked'; mark = '&#10007;';
           note = '<span class="choice-note">&#10007; Your answer</span>';
         } else if (answered) cls += ' locked';
+        var removed = quiz.eliminated.indexOf(i) >= 0;
+        var tried = quiz.triedWrong.indexOf(i) >= 0;
+        if (!answered && removed) {
+          cls += ' eliminated locked'; mark = '&#10007;';
+          note = '<span class="choice-note">Removed by ' +
+            escapeHtml((POWER_UP_BY_ID[quiz.eliminationId] || {}).name || 'a power-up') + '</span>';
+        } else if (!answered && tried) {
+          cls += ' eliminated locked'; mark = '&#10007;';
+          note = '<span class="choice-note">Second Chance: not this one. Try again.</span>';
+        }
+        var choiceOff = answered || removed || tried;
         /* The letter is the real button and the row around it is tappable,
            so a highlighted term inside the choice can be its own button
            instead of a button nested in a button. */
         return '<div class="' + cls + '" data-choice="' + i + '">' +
           '<button type="button" class="choice-letter" data-action="choice" data-index="' + i + '"' +
-          (answered ? ' disabled' : '') + ' aria-label="Choose ' + (letters[i] || i + 1) + ': ' +
+          (choiceOff ? ' disabled' : '') + ' aria-label="Choose ' + (letters[i] || i + 1) + ': ' +
           escapeHtml(choice.text) + '">' + mark + '</button>' +
           '<div class="choice-body">' + terms(choice.text) + note + '</div></div>';
       }).join('') + '</div>' +
@@ -1546,7 +2918,11 @@
           '<div class="feedback-head">' +
           (record.correct ? '&#10003; Correct' : '&#10007; Not quite') +
           '<span class="xp-chip">+' + record.xp + ' XP' +
-          (record.bonus ? ' (includes +' + record.bonus + ' streak bonus)' : '') + '</span></div>' +
+          (record.bonus && record.xp ? ' (includes +' + record.bonus + ' streak bonus)' : '') + '</span>' +
+          '<span class="coin-chip">' + coinIcon() + ' +' + record.coins + ' coins</span></div>' +
+          (record.notes && record.notes.length
+            ? '<ul class="reward-notes">' + record.notes.map(function (n) {
+                return '<li>' + escapeHtml(n) + '</li>'; }).join('') + '</ul>' : '') +
           (q.why ? '<p style="margin:0">' + terms(q.why) + '</p>' : '') + '</div>' +
           '<div class="quiz-actions"><button type="button" class="quit-btn" data-action="nav" data-screen="home">Quit quiz</button>' +
           '<button type="button" class="btn" id="next-btn" data-action="next">' +
@@ -1560,19 +2936,67 @@
     if (!quiz || quiz.chosen !== null) return;
     var item = quiz.items[quiz.index];
     if (i < 0 || i >= item.choices.length) return;
+    if (quiz.eliminated.indexOf(i) >= 0 || quiz.triedWrong.indexOf(i) >= 0) return;
     var q = item.question;
     var chosenOriginal = item.choices[i].original;
     var correct = chosenOriginal === q.answer;
+    /* Second Chance first: a caught attempt records nothing, so totals,
+       streaks, the missed list, XP, coins, and any armed multiplier are
+       all untouched. Only the power-up is spent and the choice crossed
+       out. */
+    if (consumeSecondChance(save, correct, quiz.secondChanceUsed).secondChance) {
+      quiz.secondChanceUsed = true;
+      quiz.triedWrong.push(i);
+      quiz.notice = 'Second Chance used. That attempt was not recorded. Pick another answer.';
+      persist();
+      render();
+      return;
+    }
+    quiz.notice = null;
     var before = levelInfo(save.lifetimeXP).level;
     var result = applyAnswer(save, correct, q.id);
+    var notes = [];
+    if (result.multiplier === 'double-xp') notes.push('Double XP: ' + result.baseXP + ' XP became ' + result.xp + '.');
+    if (result.multiplier === 'xp-boost') {
+      notes.push('XP Boost: ' + result.baseXP + ' XP became ' + result.xp + '. ' +
+        save.activeEffects.xpBoostQuestionsLeft + ' boosted questions left.');
+    }
+    if (result.multiplier === 'high-rep-challenge') {
+      notes.push(correct
+        ? 'High Rep Challenge landed: triple XP plus ' + result.challengeCoins + ' bonus coins.'
+        : 'High Rep Challenge missed: 0 XP and 0 coins for this question. Nothing you owned was taken away.');
+    }
+    if (result.milestoneCoins) notes.push('Streak of ' + result.streak + ': +' + result.milestoneCoins + ' milestone coins.');
+    if (result.rushCoins) {
+      notes.push('Coin Rush: +' + result.rushCoins + ' coins. ' +
+        save.activeEffects.coinRushCorrectLeft + ' correct answers left on it.');
+    }
+    if (result.shieldUsed) notes.push('Streak Shield spent. Your streak of ' + result.streak + ' stands.');
+    if (result.powerUpEarned) {
+      quiz.powerUpsEarned.push(result.powerUpEarned);
+      notes.push('Power-up earned: ' + POWER_UP_BY_ID[result.powerUpEarned].name + '.');
+    }
     quiz.chosen = i;
     quiz.answers[quiz.index] = {
-      id: q.id, chosen: chosenOriginal, correct: correct, xp: result.xp, bonus: result.bonus
+      id: q.id, chosen: chosenOriginal, correct: correct, xp: result.xp,
+      bonus: result.bonus, coins: result.coins, notes: notes
     };
     quiz.xpEarned += result.xp;
+    quiz.coinsEarned += result.coins;
     persist();
     render();
-    if (correct) celebrate(16);
+    var row = app.querySelector('.choice[data-choice="' + i + '"]');
+    if (correct) {
+      /* Bigger at a streak milestone or a landed challenge, ordinary
+         otherwise. The burst starts at the answer itself. */
+      celebrate({
+        origin: elementCenter(row),
+        intensity: (result.milestoneCoins || result.challengeCoins) ? 2 : 1,
+        xp: result.xp, coins: result.coins
+      });
+    } else {
+      wrongFeedback(row);
+    }
     var after = levelInfo(save.lifetimeXP).level;
     if (after > before) toast('Level ' + after + '. Nice work.');
     var next = document.getElementById('next-btn');
@@ -1581,7 +3005,7 @@
 
   function nextQuestion() {
     if (quiz.index + 1 < quiz.items.length) {
-      quiz.index++; quiz.chosen = null;
+      quiz.index++; quiz.chosen = null; resetQuestionPowerUps();
       render();
       window.scrollTo(0, 0);
       var h = app.querySelector('h1'); if (h) h.focus();
@@ -1590,6 +3014,9 @@
     if (!quiz.finished) {
       quiz.finished = true;
       var score = quiz.answers.filter(function (a) { return a && a.correct; }).length;
+      quiz.finishRewards = finishRoundRewards(save, score, quiz.items.length);
+      quiz.coinsEarned += quiz.finishRewards.coins;
+      quiz.powerUpsEarned = quiz.powerUpsEarned.concat(quiz.finishRewards.powerUpsEarned);
       recordHistory(save, quiz.label, score, quiz.items.length, quiz.xpEarned, null, quiz.questionSet);
       persist();
       lastResult = quiz;
@@ -1597,6 +3024,10 @@
     screen = 'results';
     render();
     window.scrollTo(0, 0);
+    if (quiz.finishRewards && quiz.finishRewards.perfect) {
+      celebrate({ intensity: 3, xp: quiz.xpEarned, coins: quiz.coinsEarned,
+        origin: elementCenter(app.querySelector('.score-hero')) });
+    }
     var heading = app.querySelector('h1'); if (heading) heading.focus();
   }
 
@@ -1628,7 +3059,14 @@
       '<section class="card score-hero"><p class="muted" style="margin:0">' + escapeHtml(r.label) +
       ' &middot; ' + questionSetLabel(r.questionSet) + ' set</p>' +
       '<h1 tabindex="-1" class="score-big">' + score + ' / ' + r.items.length + '</h1>' +
-      '<p><strong>' + pct + '%</strong> &middot; <span class="xp-chip">+' + r.xpEarned + ' XP earned</span></p>' +
+      '<p><strong>' + pct + '%</strong> &middot; <span class="xp-chip">+' + r.xpEarned + ' XP earned</span> ' +
+      '<span class="coin-chip">' + coinIcon() + ' +' + (r.coinsEarned || 0) + ' coins earned</span></p>' +
+      (r.finishRewards && (r.finishRewards.coins || r.powerUpsEarned.length)
+        ? '<p class="small muted reward-summary">' +
+          (r.finishRewards.finishCoins ? 'Finishing bonus +' + r.finishRewards.finishCoins + ' coins. ' : '') +
+          (r.finishRewards.perfectCoins ? 'Perfect round +' + r.finishRewards.perfectCoins + ' coins. ' : '') +
+          (r.powerUpsEarned.length ? 'Power-ups earned: ' + escapeHtml(r.powerUpsEarned.map(function (id) {
+            return (POWER_UP_BY_ID[id] || {}).name || id; }).join(', ')) + '.' : '') + '</p>' : '') +
       '<p class="muted">' + (pct === 100 ? 'A clean sweep.' : pct >= 80 ? 'Strong run.' :
         pct >= 60 ? 'Solid. The review below is where the rest lives.' :
         'Good first pass. Read the review, then retry the missed ones.') + '</p>' +
@@ -1665,6 +3103,17 @@
       '</div>';
   }
 
+  function activeEffectsText() {
+    var a = save.activeEffects, parts = [];
+    if (a.doubleXP) parts.push('Double XP');
+    if (a.challenge) parts.push('High Rep Challenge');
+    if (a.streakShield) parts.push('Streak Shield');
+    if (a.secondChance) parts.push('Second Chance');
+    if (a.coinRushCorrectLeft) parts.push('Coin Rush (' + a.coinRushCorrectLeft + ' correct left)');
+    if (a.xpBoostQuestionsLeft) parts.push('XP Boost (' + a.xpBoostQuestionsLeft + ' questions left)');
+    return parts.join(', ');
+  }
+
   /* ---------- progress / profile ---------- */
   function renderProfile() {
     var summary = questionSetSummary(DATA, save.questionSet);
@@ -1688,6 +3137,15 @@
       }).join('') + '</ul>' +
       '<div class="btn-row"><button type="button" class="btn" data-action="nav" ' +
       'data-screen="shop">Open the shop</button></div></div></section>' +
+      '<section class="section card"><h2>Power-ups</h2>' +
+      '<p class="muted">Earned at streaks and on strong rounds, or bought at fixed coin prices. ' +
+      'Armed boosts are saved with everything else.</p><ul class="equipped-list">' +
+      POWER_UPS.map(function (item) {
+        return '<li><span class="muted">' + escapeHtml(item.name) + '</span><strong>x' +
+          save.powerUps[item.id] + '</strong></li>';
+      }).join('') + '</ul>' +
+      (activeEffectsText() ? '<p class="small" style="margin:10px 0 0"><strong>Armed now:</strong> ' +
+        escapeHtml(activeEffectsText()) + '</p>' : '') + '</section>' +
       '<section class="section"><h2>Your numbers</h2>' + statsGrid() + '</section>' +
 
       '<section class="section card"><h2>Recent runs</h2>' +
@@ -1720,7 +3178,7 @@
       '</section>' +
 
       '<section class="section card"><h2>Reset</h2>' +
-      '<p class="muted">Wipe XP, levels, streaks, history, the missed list, coins, and every bought item on this device, and go back to the Original set.</p>' +
+      '<p class="muted">Wipe XP, levels, streaks, history, the missed list, coins, power-ups, and every bought item on this device, and go back to the Original set with a fresh starter set of power-ups.</p>' +
       (confirmingReset
         ? '<div class="reset-box"><p><strong>Reset everything?</strong> This cannot be undone unless you kept a backup code.</p>' +
           '<div class="btn-row"><button type="button" class="btn danger" data-action="reset-confirm">Yes, reset my progress</button>' +
@@ -1743,8 +3201,27 @@
   var PREVIEW_VIEW = {
     top: '52 70 216 215', bottom: '66 205 188 315', shoes: '62 425 196 105',
     hat: '98 2 124 128', glasses: '98 2 124 128', bag: '0 0 320 540',
-    background: '0 0 320 540', effect: '0 0 320 540'
+    background: '0 0 320 540', effect: '0 0 320 540',
+    /* A frame lives on the portrait edge, so its preview is the whole
+       portrait on purpose. Any crop would cut off the thing being sold. */
+    frame: '0 0 320 540',
+    accessory: '0 0 320 540'
   };
+  /* Accessories sit in different places, so one crop cannot serve them
+     all: headphones on the head, bottle and rope on the floor, wrist
+     gear at the hands, the rest on the torso. */
+  var ACCESSORY_VIEW = {
+    headphones: '98 2 124 128',
+    bottle: '0 378 190 162', rope: '0 398 200 142',
+    wristbands: '52 188 216 150', watch: '52 188 216 150',
+    gloves: '52 188 216 150', armband: '42 118 190 168',
+    towel: '66 66 196 196', stopwatch: '66 66 196 196',
+    none: '52 70 216 215'
+  };
+  function previewView(item) {
+    if (item.slot === 'accessory') return ACCESSORY_VIEW[item.style] || PREVIEW_VIEW.accessory;
+    return PREVIEW_VIEW[item.slot] || '0 0 320 540';
+  }
   function itemPreview(item) {
     if (item.slot === 'theme') {
       var c = item.swatch;
@@ -1760,7 +3237,7 @@
     Object.keys(DEFAULT_EQUIPPED).forEach(function (k) { preview[k] = save.equipped[k]; });
     preview[item.slot] = item.id;
     return '<div class="item-preview">' +
-      characterSVG(preview, { viewBox: PREVIEW_VIEW[item.slot], label: item.name + ' preview' }) + '</div>';
+      characterSVG(preview, { viewBox: previewView(item), label: item.name + ' preview' }) + '</div>';
   }
 
   function itemCard(item) {
@@ -1782,30 +3259,122 @@
       action = '<button type="button" class="btn small-btn secondary" disabled>Need ' +
         (item.price - save.coins) + ' more coins</button>';
     }
-    return '<article class="item-card' + (equipped ? ' equipped' : '') + '">' + itemPreview(item) +
+    var rarity = SHOP_RARITIES.filter(function (r) { return r.id === item.rarity; })[0] ||
+      SHOP_RARITIES[0];
+    var slotName = (SHOP_SLOTS.filter(function (x) { return x.id === item.slot; })[0] || {}).name || '';
+    return '<article class="item-card' + (equipped ? ' equipped' : '') + '" style="--rarity:' +
+      rarity.color + '">' + itemPreview(item) +
+      '<p class="item-meta"><span class="rarity-badge">' + escapeHtml(rarity.name) + '</span>' +
+      '<span class="small muted">' + escapeHtml(slotName) + '</span></p>' +
       '<h3>' + escapeHtml(item.name) + '</h3>' +
       '<p class="small muted item-desc">' + escapeHtml(item.desc) + '</p>' +
       '<p class="item-price">' + (equipped ? '<span class="equipped-tag">&#10003; Equipped</span>'
         : owned ? '<span class="owned-tag">Owned</span>'
         : item.price === 0 ? 'Free' : coinIcon() + ' ' + item.price + ' coins') + '</p>' +
+      (item.slot === 'effect'
+        ? '<button type="button" class="btn small-btn secondary preview-btn" ' +
+          'data-action="preview-effect" data-id="' + item.id + '">Preview effect</button>' : '') +
       action + '</article>';
+  }
+
+  function powerUpCard(item) {
+    var afford = save.coins >= item.price;
+    return '<article class="item-card power-card">' +
+      '<div class="power-card-icon">' + powerUpIcon(item) + '</div>' +
+      '<p class="item-meta"><span class="power-tag">Power-up</span>' +
+      '<span class="small muted">You have x' + save.powerUps[item.id] + '</span></p>' +
+      '<h3>' + escapeHtml(item.name) + '</h3>' +
+      '<p class="small muted item-desc">' + escapeHtml(item.desc) + '</p>' +
+      '<p class="small power-earned"><strong>Earn one:</strong> ' + escapeHtml(item.earned) + '</p>' +
+      '<p class="item-price">' + coinIcon() + ' ' + item.price + ' coins</p>' +
+      '<button type="button" class="btn small-btn' + (afford ? '' : ' secondary') +
+      '" data-action="buy-power-up" data-id="' + item.id + '"' + (afford ? '' : ' disabled') + '>' +
+      (afford ? 'Buy one for ' + item.price + ' coins'
+        : 'Need ' + (item.price - save.coins) + ' more coins') + '</button></article>';
+  }
+
+  function shopControls() {
+    var categories = [{ id: 'power-ups', name: 'Power-ups', count: POWER_UPS.length }]
+      .concat(SHOP_SLOTS.map(function (slot) {
+        return { id: slot.id, name: slot.name,
+          count: SHOP_ITEMS.filter(function (i) { return i.slot === slot.id; }).length };
+      }))
+      .concat([{ id: 'all', name: 'All cosmetics', count: SHOP_ITEMS.length }]);
+    function options(list, picked) {
+      return list.map(function (o) {
+        return '<option value="' + o[0] + '"' + (picked === o[0] ? ' selected' : '') +
+          '>' + escapeHtml(o[1]) + '</option>';
+      }).join('');
+    }
+    return '<div class="shop-chips" role="group" aria-label="Shop category">' +
+      categories.map(function (c) {
+        var on = shopView.category === c.id;
+        return '<button type="button" class="shop-chip' + (on ? ' selected' : '') +
+          '" data-action="shop-category" data-category="' + c.id +
+          '" aria-pressed="' + (on ? 'true' : 'false') + '">' + escapeHtml(c.name) +
+          ' <span class="chip-count">' + c.count + '</span></button>';
+      }).join('') + '</div>' +
+      (shopView.category === 'power-ups' ? '' :
+        '<div class="shop-filters">' +
+        '<label>Rarity<select id="shop-rarity" data-shop-filter="rarity">' +
+        options([['all', 'All rarities']].concat(SHOP_RARITIES.map(function (r) {
+          return [r.id, r.name]; })), shopView.rarity) + '</select></label>' +
+        '<label>Show<select id="shop-ownership" data-shop-filter="ownership">' +
+        options([['all', 'Everything'], ['owned', 'Owned'], ['unowned', 'Not owned']],
+          shopView.ownership) + '</select></label>' +
+        '<label>Sort<select id="shop-sort" data-shop-filter="sort">' +
+        options([['price-low', 'Price, low first'], ['price-high', 'Price, high first'],
+          ['rarity', 'Rarity, Legendary first'], ['name', 'Name']], shopView.sort) +
+        '</select></label></div>');
   }
 
   function renderShop() {
     var blocks = Math.floor(save.spendableXP / EXCHANGE_XP);
+    var body;
+    if (shopView.category === 'power-ups') {
+      body = '<section class="section"><h2>Power-ups</h2>' +
+        '<p class="muted">Study helpers, separate from the ' + SHOP_ITEMS.length +
+        ' cosmetics. Earned at streaks and on strong rounds, or bought here at fixed coin ' +
+        'prices. Nothing random, no timer, and no power-up can ever take coins or XP you ' +
+        'already own. Arm them in the quiz, before you answer.</p>' +
+        (activeEffectsText() ? '<p><strong>Armed now:</strong> ' +
+          escapeHtml(activeEffectsText()) + '</p>' : '') +
+        '<div class="item-grid">' + POWER_UPS.map(powerUpCard).join('') + '</div></section>';
+    } else {
+      var found = filterShopItems(SHOP_ITEMS, shopView, save.ownedItems);
+      var shown = found.slice(0, shopLimit);
+      var heading = shopView.category === 'all' ? 'All cosmetics'
+        : (SHOP_SLOTS.filter(function (x) { return x.id === shopView.category; })[0] || {}).name || 'Cosmetics';
+      body = '<section class="section"><h2>' + escapeHtml(heading) + '</h2>' +
+        '<p class="small muted" role="status">' + (found.length
+          ? 'Showing ' + shown.length + ' of ' + found.length + ' items.'
+          : 'Nothing matches those filters yet.') + '</p>' +
+        (found.length
+          ? '<div class="item-grid">' + shown.map(itemCard).join('') + '</div>' +
+            (found.length > shown.length
+              ? '<div class="btn-row"><button type="button" class="btn secondary" ' +
+                'data-action="shop-more">Show ' + Math.min(36, found.length - shown.length) +
+                ' more</button></div>' : '')
+          : '<div class="card"><p style="margin:0 0 12px">Try another rarity, or show everything.</p>' +
+            '<button type="button" class="btn secondary" data-action="shop-clear">Clear filters</button></div>') +
+        '</section>';
+    }
     app.innerHTML =
       '<h1 tabindex="-1">Shop</h1>' +
-      '<p class="muted">Cosmetics only, at fixed prices, bought with coins you earn by studying. ' +
+      '<p class="muted">Cosmetics and study power-ups, at fixed prices, bought with coins you earn by studying. ' +
       'No real money and nothing random. Your level runs on lifetime XP, so exchanging and ' +
       'spending never lowers it.</p>' +
       '<section class="shop-top">' +
       '<div class="character-card">' + characterSVG(save.equipped, { label: 'Your athlete, as currently dressed' }) + '</div>' +
-      '<div class="card exchange-card"><h2>Exchange XP for coins</h2>' +
-      '<p><strong>' + EXCHANGE_XP + ' XP = ' + EXCHANGE_COINS + ' coin.</strong> You have <strong>' +
-      save.spendableXP + ' spendable XP</strong> and <strong>' + save.coins + ' coins</strong>. ' +
-      'Lifetime XP (' + save.lifetimeXP + ') and your level stay exactly as they are.</p>' +
-      '<p class="small muted">One good Quick 10 earns roughly 19 to 28 coins worth of XP, ' +
-      'so a starter item is about one good run away.</p>' +
+      '<div class="card exchange-card"><h2>Coins and XP</h2>' +
+      '<p>You have <strong>' + save.coins + ' coins</strong> and <strong>' +
+      save.spendableXP + ' spendable XP</strong>. <strong>' + EXCHANGE_XP + ' XP = ' +
+      EXCHANGE_COINS + ' coin.</strong> Lifetime XP (' + save.lifetimeXP +
+      ') and your level stay exactly as they are.</p>' +
+      '<p class="small muted">Coins also land directly: 2 per correct answer, +5 at a streak ' +
+      'of 5, +10 at 10 and every 10 after, a finishing bonus, and more for a perfect round. ' +
+      'A normal Quick 10, 8 right with the two misses breaking the streaks, pays 96 XP and ' +
+      '20 direct coins: 39 coins in all once the XP is exchanged. A perfect Quick 10 pays 72.</p>' +
       '<div class="btn-row">' +
       [50, 100, 250].map(function (n) {
         return '<button type="button" class="btn secondary small-btn" data-action="exchange" data-amount="' +
@@ -1817,40 +3386,117 @@
       (blocks ? ' (' + blocks * EXCHANGE_XP + ' XP &rarr; ' + blocks * EXCHANGE_COINS + ' coins)' : '') +
       '</button></div>' +
       '<p class="small muted" style="margin:12px 0 0">Owned: ' + save.ownedItems.length + ' of ' +
-      SHOP_ITEMS.length + ' items.</p></div></section>' +
-      SHOP_SLOTS.map(function (slot) {
-        return '<section class="section"><h2>' + slot.name + '</h2><div class="item-grid">' +
-          SHOP_ITEMS.filter(function (i) { return i.slot === slot.id; }).map(itemCard).join('') +
-          '</div></section>';
-      }).join('');
+      SHOP_ITEMS.length + ' cosmetics, plus your power-ups.</p></div></section>' +
+      shopControls() + body;
   }
 
-  /* A short burst in the equipped effect colours on a correct answer.
-     Decoration only: it never blocks a tap, and it is skipped entirely
-     for anyone who asks their device for reduced motion. */
-  function celebrate(count) {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var colours = {
-      spark: ['#3fd8e8', '#bdf3fa'], pulse: ['#5ee6b0', '#3fd8e8'],
-      rings: ['#b79cff', '#3fd8e8', '#ff9a7a'],
-      confetti: ['#3fd8e8', '#b79cff', '#ff9a7a', '#5ee6b0', '#ff8fc0'],
-      aura: ['#3fd8e8', '#b79cff', '#5ee6b0']
-    }[(ITEM_BY_ID[save.equipped.effect] || {}).art] || ['#3fd8e8'];
+  /* ---------- answer effects ----------
+     One small engine, 17 families. The item carries its own fx and
+     colors, EFFECT_ANIMATIONS says how many pieces a family uses, and
+     the stylesheet gives each family its own shape and motion: radial
+     streaks, pulse lines, rings, falling confetti, rising aura columns,
+     flat ripples, starfall, orbs, comets, ribbons, a shockwave, bolts,
+     flames, fireworks, prism shards, a launch trail, and a nebula.
+     Decoration only, every time: pointer events are off, the layer
+     removes itself, Next is never covered or delayed, and the whole
+     thing is skipped for anyone who asks their device for reduced
+     motion. The static feedback (marks, labels, XP and coin chips) is
+     in the page either way, so nothing is carried by motion alone. */
+  function reducedMotion() {
+    return !!(window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function elementCenter(el) {
+    if (!el || !el.getBoundingClientRect) return null;
+    var r = el.getBoundingClientRect();
+    if (!r.width && !r.height) return null;
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  function celebrate(options) {
+    options = options || {};
+    if (reducedMotion()) return false;
+    var item = options.item || ITEM_BY_ID[save.equipped.effect] || {};
+    var fx = EFFECT_ANIMATIONS[item.fx] ? item.fx : 'spark';
+    var colors = item.colors && item.colors.length ? item.colors : ['#3fd8e8'];
+    var intensity = Math.min(3, Math.max(1, options.intensity || 1));
+    var origin = options.origin ||
+      { x: window.innerWidth / 2, y: window.innerHeight * 0.38 };
+    var count = Math.round(EFFECT_ANIMATIONS[fx].count * [1, 1.6, 2.4][intensity - 1]);
     var layer = document.createElement('div');
-    layer.className = 'fx-layer';
+    layer.className = 'fx-layer fx-' + fx;
     layer.setAttribute('aria-hidden', 'true');
     for (var i = 0; i < count; i++) {
       var bit = document.createElement('span');
-      bit.className = 'fx-bit' + (i % 3 === 0 ? ' round' : '');
-      bit.style.background = colours[i % colours.length];
-      bit.style.left = (18 + Math.random() * 64) + '%';
-      bit.style.animationDelay = (Math.random() * 0.18) + 's';
-      bit.style.setProperty('--drift', (Math.random() * 120 - 60) + 'px');
-      bit.style.setProperty('--spin', (Math.random() * 420 - 210) + 'deg');
+      bit.className = 'fx-particle';
+      var color = colors[i % colors.length];
+      var angle = (i / Math.max(1, count)) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+      var reach = 80 + Math.random() * 130 + intensity * 25;
+      var x = origin.x, y = origin.y;
+      /* Where a family starts is half of what makes it itself. */
+      if (fx === 'confetti' || fx === 'starfall') {
+        x = origin.x + (Math.random() - 0.5) * Math.min(560, window.innerWidth * 0.9);
+        y = Math.max(-20, origin.y - 220 - Math.random() * 120);
+      } else if (fx === 'aura' || fx === 'flame' || fx === 'orbs' || fx === 'launch') {
+        x = origin.x + (Math.random() - 0.5) * (fx === 'launch' ? 70 : 300);
+        y = origin.y + 50 + Math.random() * 60;
+      } else if (fx === 'lightning') {
+        x = i % 2 ? window.innerWidth - 30 - Math.random() * 70 : 30 + Math.random() * 70;
+        y = Math.max(40, origin.y - 140 + Math.random() * 120);
+      } else if (fx === 'fireworks') {
+        x = origin.x + [-170, 0, 170][i % 3];
+        y = origin.y - 60 + (i % 3 === 1 ? -50 : 20);
+        angle = (Math.floor(i / 3) / Math.max(1, Math.ceil(count / 3))) * Math.PI * 2;
+      } else if (fx === 'comet' || fx === 'ribbons') {
+        x = origin.x - 220 + Math.random() * 120;
+        y = origin.y - 150 + Math.random() * 240;
+      } else if (fx === 'pulse') {
+        y = origin.y + (i - (count - 1) / 2) * 20;
+      } else if (fx === 'prism' || fx === 'nebula') {
+        x = origin.x + (Math.random() - 0.5) * 260;
+        y = origin.y + (Math.random() - 0.5) * 180;
+      }
+      bit.style.left = x + 'px';
+      bit.style.top = y + 'px';
+      bit.style.setProperty('--fx-color', color);
+      bit.style.setProperty('--dx', Math.round(Math.cos(angle) * reach) + 'px');
+      bit.style.setProperty('--dy', Math.round(Math.sin(angle) * reach * 0.78) + 'px');
+      bit.style.setProperty('--drift', Math.round(Math.random() * 140 - 70) + 'px');
+      bit.style.setProperty('--rot', Math.round(angle * 180 / Math.PI) + 'deg');
+      bit.style.setProperty('--spin', Math.round(Math.random() * 540 - 270) + 'deg');
+      bit.style.setProperty('--scale', (0.7 + Math.random() * 0.9).toFixed(2));
+      bit.style.setProperty('--i', i);
+      bit.style.animationDelay =
+        ((fx === 'rings' || fx === 'ripple' || fx === 'pulse') ? i * 0.13
+          : Math.random() * 0.22) + 's';
+      if (fx === 'pulse') {
+        bit.innerHTML = '<svg viewBox="0 0 180 44" aria-hidden="true">' +
+          '<path d="M2 22h48l10-16 14 32 10-16h30l8-10 10 20 8-10h38" fill="none" stroke="' +
+          color + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      }
       layer.appendChild(bit);
     }
+    /* The rising reward numbers. The same numbers sit still in the
+       feedback chips, so this is a flourish, never the only copy. */
+    if (options.xp != null || options.coins != null || options.label) {
+      var pop = document.createElement('div');
+      pop.className = 'fx-reward';
+      pop.textContent = options.label ||
+        ('+' + (options.xp || 0) + ' XP' +
+          (options.coins ? '  +' + options.coins + ' coins' : ''));
+      pop.style.left = origin.x + 'px';
+      pop.style.top = Math.max(24, origin.y - 18) + 'px';
+      layer.appendChild(pop);
+    }
     document.body.appendChild(layer);
-    setTimeout(function () { layer.remove(); }, 1500);
+    setTimeout(function () { layer.remove(); }, 2100);
+    return true;
+  }
+  /* A wrong answer gets one quiet nudge, not a punishment. Reduced
+     motion gets none, and the cross, label, and explanation remain. */
+  function wrongFeedback(el) {
+    if (!el || reducedMotion() || !el.classList) return;
+    el.classList.add('fx-wrong');
+    setTimeout(function () { el.classList.remove('fx-wrong'); }, 450);
   }
 
   /* ---------- terminology panel ---------- */
@@ -1961,7 +3607,7 @@
       if (bought.ok) {
         persist();
         toast(bought.item.name + ' bought and equipped.');
-        if (bought.item.slot === 'effect') celebrate(26);
+        if (bought.item.slot === 'effect') celebrate({ item: bought.item, intensity: 2 });
       } else if (bought.reason === 'coins') {
         toast('You need ' + bought.need + ' more coins for that one.');
       }
@@ -1973,7 +3619,73 @@
       if (changed.ok) {
         persist();
         toast(changed.item.name + (changed.equipped ? ' equipped.' : ' taken off.'));
-        if (changed.equipped && changed.item.slot === 'effect') celebrate(26);
+        if (changed.equipped && changed.item.slot === 'effect') celebrate({ item: changed.item, intensity: 2 });
+      }
+      render();
+      return;
+    }
+    if (action === 'power-up') {
+      if (!quiz || quiz.chosen !== null) return;
+      var powerId = el.getAttribute('data-id');
+      var powerItem = POWER_UP_BY_ID[powerId];
+      if (!powerItem) return;
+      var used;
+      if (powerId === 'clear-one' || powerId === 'narrow-it-down') {
+        var qItem = quiz.items[quiz.index];
+        var correctAt = qItem.choices.map(function (c) { return c.original; })
+          .indexOf(qItem.question.answer);
+        used = useElimination(save, powerId, qItem.choices.length, correctAt, quiz.eliminated, null, quiz.triedWrong);
+        if (used.ok) {
+          quiz.eliminated = used.eliminated;
+          quiz.eliminationId = powerId;
+          quiz.notice = powerItem.name + ' removed ' + used.eliminated.length +
+            (used.eliminated.length === 1 ? ' wrong choice.' : ' wrong choices.');
+        }
+      } else {
+        used = activatePowerUp(save, powerId);
+        if (used.ok) quiz.notice = powerItem.name + ' armed. ' + powerItem.short + '.';
+      }
+      if (used.ok) persist();
+      else if (used.reason === 'empty') toast('No ' + powerItem.name + ' left. Earn one, or buy one in the shop.');
+      else if (used.reason === 'conflict') toast('That cannot stack with what is already running.');
+      else if (used.reason === 'active') toast(powerItem.name + ' is already armed.');
+      render();
+      return;
+    }
+    if (action === 'shop-category') {
+      shopView.category = el.getAttribute('data-category');
+      shopLimit = 36;
+      render();
+      var chip = app.querySelector('[data-action="shop-category"][data-category="' +
+        shopView.category + '"]');
+      if (chip) chip.focus();
+      return;
+    }
+    if (action === 'shop-more') { shopLimit += 36; render(); return; }
+    if (action === 'shop-clear') {
+      shopView.rarity = 'all'; shopView.ownership = 'all'; shopLimit = 36;
+      render();
+      return;
+    }
+    if (action === 'preview-effect') {
+      var effect = ITEM_BY_ID[el.getAttribute('data-id')];
+      if (!effect) return;
+      /* Plays the real animation without buying or equipping anything.
+         Centred on the screen, because a card at the bottom of a phone
+         would throw most of the burst off it. */
+      var played = celebrate({ item: effect, intensity: 2,
+        origin: { x: window.innerWidth / 2, y: window.innerHeight * 0.42 } });
+      toast(played ? effect.name + ' preview.'
+        : 'Reduced motion is on, so the ' + effect.name + ' animation is skipped.');
+      return;
+    }
+    if (action === 'buy-power-up') {
+      var got = buyPowerUp(save, el.getAttribute('data-id'));
+      if (got.ok) {
+        persist();
+        toast(got.item.name + ' bought. You have x' + got.count + '.');
+      } else if (got.reason === 'coins') {
+        toast('You need ' + got.need + ' more coins for that one.');
       }
       render();
       return;
@@ -2014,6 +3726,16 @@
       persist(); render(); toast('Progress reset. Fresh start.');
       return;
     }
+  });
+
+  document.addEventListener('change', function (event) {
+    var el = event.target;
+    if (!el || !el.getAttribute || !el.getAttribute('data-shop-filter')) return;
+    shopView[el.getAttribute('data-shop-filter')] = el.value;
+    shopLimit = 36;
+    render();
+    var again = document.getElementById(el.id);
+    if (again) again.focus();
   });
 
   document.getElementById('term-scrim').addEventListener('click', closeTerm);

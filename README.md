@@ -2,7 +2,7 @@
 
 A personal study quiz website: original practice questions, tappable
 terminology, XP, levels, answer and daily streaks, a missed-question
-list, a cosmetics shop with a character to dress, and a backup code. Plain HTML, CSS, and JavaScript with no
+list, study power-ups, a cosmetics shop with a character to dress, and a backup code. Plain HTML, CSS, and JavaScript with no
 dependencies, no external fonts, and no build step.
 
 The chapters included are read from `data.js` at runtime, so the home
@@ -53,14 +53,52 @@ touching the data.
   the results retry stay in that run's set, and recent runs on the
   Progress tab name their set. Runs finished before the sets existed
   show without one instead of guessing.
-- The shop holds 45 cosmetic items at fixed prices: training tops,
-  bottoms, shoes, hats and caps, glasses, bags, backgrounds, answer
-  effects, and dark themes, with free defaults in every slot. Coins come
-  only from exchanging spendable XP at 5 XP = 1 coin. Level always runs
-  on lifetime XP, so exchanging and spending never lower it. No real
-  money and nothing random. The athlete is an inline SVG with adult
-  proportions, drawn from each item's own style and colours, and shows
-  on the home screen, in the shop, and on the Progress tab.
+- Coins land directly as well as through XP: 2 per correct answer,
+  +5 at a streak of 5, +10 at 10 and every 10 after, a finishing bonus
+  for rounds of 5 or more (2 plus 1 per full 5 questions), and half the
+  round length again for a perfect round. Spendable XP still exchanges
+  at 5 XP = 1 coin. Exact reference runs, from a streak of 0 with no
+  boosts: a normal Quick 10 (four right, one wrong, twice, so 8 of 10)
+  pays 96 XP and 20 direct coins, 39 coins in all once the XP is
+  exchanged, with 1 XP left over. A perfect Quick 10 pays 141 XP and 44
+  direct coins, 72 in all. The same 80% pattern over an Expanded 90
+  pays 864 XP and 164 direct coins, 336 in all, and a perfect 90 pays
+  1,741 XP and 340 direct coins, 688 in all. A perfect Quick 10 with an
+  earned XP Boost and Coin Rush running pays 173 XP and 59 direct coins,
+  93 in all. So one normal session buys a real Common piece, Rare pieces
+  still take a few sessions, and the 850 coin chase effect is about 22
+  normal Quick 10s.
+- Eight study power-ups, armed in the quiz before answering, with counts
+  and active state saved: Double XP, High Rep Challenge (triple XP plus
+  10 coins if right; 0 for that question if wrong, and nothing you own
+  is ever staked or lost), Narrow It Down, Clear One, Streak Shield,
+  Second Chance, Coin Rush, and XP Boost. A starter set comes with a new
+  save and, once, with an older save or backup that has no power-up
+  field. More are earned deterministically at streaks of 5, 10, 15, 20,
+  and 30 or more, on perfect rounds, and on long rounds at 80% or
+  better, or bought at fixed coin prices. One XP multiplier at a time,
+  one choice removal per question, and Coin Rush costs more in the shop
+  (18) than the 15 coins it can return, so it cannot be farmed.
+- The shop holds 160 cosmetic items at fixed prices across 11 slots:
+  training tops, bottoms, shoes, hats and caps, glasses, bags,
+  accessories, backgrounds, portrait frames, answer effects, and dark
+  themes, with free defaults in every slot and rarity bands set by price
+  (Starter, Common, Rare, Epic, Legendary), plus the 8 power-ups as
+  their own category. Browsing is a category at a time by default, with
+  rarity and owned filters, price, rarity, and name sorts, and a page at
+  a time even under All cosmetics, so a phone never lays out all 160
+  inline SVGs at once. Rarity is a word on every card, not colour alone.
+  Level always runs on lifetime XP, so exchanging and spending never
+  lower it. No real money and nothing random. The athlete is an inline
+  SVG with adult proportions, drawn from each item's own style and
+  colours, and shows on the home screen, in the shop, and on the
+  Progress tab.
+- Each of the 17 answer effects has its own animation family and
+  colours, bursting from the answer with the XP and coins rising off it,
+  stronger at streak milestones and on a perfect round, with a Preview
+  effect button in the shop that plays one without buying it. Effects
+  never block a tap or delay Next, and reduced motion skips them
+  entirely while the marks, labels, and reward chips stay in the page.
 - The look is its own night-training identity: a midnight indigo base with
   deep blue and violet undertones, lifted by bright cyan, violet, coral,
   and mint accents that each have a job (cyan for Original and main
@@ -79,7 +117,12 @@ Progress is stored in the browser under the localStorage key
 streak and last play date, totals, the picked question set
 (`questionSet`, `"original"` or `"expanded"`), missed question IDs, and
 recent runs, each new run carrying the set it used, plus spendable XP,
-coins, owned items, and what is equipped. A save from before the sets
+coins, owned items, what is equipped, power-up counts (`powerUps`), and
+armed boosts (`activeEffects`: Double XP, High Rep Challenge, Streak
+Shield, Second Chance, and the Coin Rush and XP Boost counts left), so an
+armed boost survives a reload even though a run in progress does not. A
+save or backup with no `powerUps` field gets the starter set once; a
+field that is there, even all zeroes, is kept exactly. A save from before the sets
 existed loads unchanged on the Original set. A save or backup from
 before the shop keeps every number, with spendable XP starting equal to
 the lifetime XP already earned, 0 coins, and the free defaults. It never leaves the
