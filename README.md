@@ -1,6 +1,6 @@
 # NASM CPT Quiz
 
-A personal study quiz website: original practice questions, tappable
+A personal study quiz website: original practice questions, flashcards, tappable
 terminology, XP, levels, answer and daily streaks, a missed-question
 list, study power-ups, a cosmetics shop with a character to dress, and a backup code. Plain HTML, CSS, and JavaScript with no
 dependencies, no external fonts, and no build step.
@@ -147,34 +147,79 @@ or endorsed by NASM.
 
 ## Visuals (Dec 11, 2026)
 
-`visuals.js` holds 9 original inline-SVG diagrams for Chapters 1-3 (OPT model, noncommunicable disease, BMI, blood pressure, scope of practice, sales/marketing tools, self-determination theory, motivation, barriers/goals/support), attached to 38 of 90 questions by stable ID. Blank, text-free, neutral version before answering; labelled after. No study tab exists on this site, so there is no gallery. Check with `node test-visuals.js`. Future physical chapters should go heavier on diagrams.
+`visuals.js` holds 9 original inline-SVG diagrams for Chapters 1-3 (OPT model, noncommunicable disease, BMI, blood pressure, scope of practice, sales/marketing tools, self-determination theory, motivation, barriers/goals/support), attached to 38 of 90 questions by stable ID. Blank, text-free, neutral version before answering; labelled after. Flashcards use the same blank and labelled pair; there is no gallery. Check with `node test-visuals.js`. Future physical chapters should go heavier on diagrams.
 
 ## Character customization (Dec 11, 2026)
 
 Free, at the top of the shop beside the athlete, never priced in coins
 or locked behind a level: 8 skin tones (each with its own shading and
 lips), hair (short, fade, curly, long, braids, bald, hijab), 11 hair
-or hijab colours, body (masculine, neutral, feminine), build (lean,
-athletic, fuller), height (shorter, average, taller), and facial hair
-on or off (hidden under a hijab, with the pick kept). Traits a person
-picks for themselves: no race or gender button, every combination
-allowed, the same face throughout, and the modest athletic clothes
-stay modest on every body.
+or hijab colours, body (masculine, neutral, feminine), three sliders,
+facial hair (none, light stubble, mustache, goatee, short beard, full
+beard, in the hair colour, hidden under a hijab with the pick kept),
+and a reset to the original athlete. Traits a person picks for
+themselves: no race or gender button, every combination allowed, and
+the modest athletic clothes stay modest on every body.
+
+The sliders replaced the build and height pills the same day, at
+Amadou's request, and drag live with the athlete redrawing beside
+them. All are 0 to 100 by 1. Height 50 is the original, 0 moves the
+head 52 portrait pixels down and 100 moves it 30 up (the pills managed
+38 and 11); a tall athlete grows the portrait upward, background and
+frame together, so no hat ever clips and the card gets a little taller
+instead. Build 25 is the lean athlete as first drawn, slimmer below
+it and athletic, fuller, then plainly big above it. Body shape
+definition 50 is the clear standard shape, 0 is one shared subtle
+figure every body meets at, and 100 is the same shape more defined.
+The distinction is no longer timid: jaw, neck, shoulders, chest,
+waist, hips, and thighs all move, a feminine body gets soft chest
+drape shadows on the same loose top, and a defined masculine body a
+fainter, straighter pair. Masculine at 50 is the figure as first
+drawn, because it already was that body.
 
 Nothing is redrawn per body. The figure is built once, then one
 coordinate warp is applied to the body and every worn layer, clip
-paths included: width varies smoothly by landmark (shoulders, chest,
-waist, hem, hips, thighs, knees, calves), so a tee drapes over wider
-hips instead of shelving, and height moves landmarks with the head and
-shoes rigid and the feet on the same shadow. Backgrounds, effects,
-frames, and floor items are never warped, and shop preview crops
-follow a shorter or taller athlete. Taller gains less than shorter
-loses because the portrait has little headroom above a pom beanie.
+paths included: width varies smoothly by landmark (jaw, neck,
+shoulders, chest, waist, hem, hips, thighs, knees, calves, crown
+never, so hats sit as drawn), and height moves landmarks with the
+head and shoes rigid and the feet on the same shadow. Backgrounds,
+effects, frames, and floor items are never warped, and shop preview
+crops follow a shorter or taller athlete.
 
-Choices live in the save as `appearance` and ride in backup codes. The
-default is the original athlete, and the default shape skips the warp,
-so a save or backup from before customization renders byte for byte as
-before; `node test-customization.js` pins that against hashes captured
-from the pre-feature site, renders every body x build x height x hair
-combination and all 160 items on changed bodies, and measures the warp
-directly.
+Choices live in the save as `appearance` and ride in backup codes.
+Old pill saves and codes map onto the sliders at the closest step:
+shorter 13, average 50, taller 68; lean 25, athletic 55, fuller 80;
+facial hair on is stubble (the original jaw shadow) and off is none.
+The default is the original athlete and skips the warp, so a save or
+backup from before customization renders byte for byte as before;
+`node test-customization.js` pins that against hashes captured from
+the pre-feature site, renders every body at the slider extremes and
+all 160 items on changed bodies, and measures the warp directly.
+
+## Bottom action bar and flashcards (Dec 11, 2026)
+
+Navigation is the Healthcare Core Facts bottom action bar in midnight
+indigo: fixed to the bottom at every width (it used to become a top
+nav on desktop), safe-area padding, body padding so it never covers
+an answer, icon plus word, and the current screen in `aria-current`.
+Quiz, Cards, Shop, Progress.
+
+Cards are derived from `data.js` only, nothing invented beyond
+Chapters 1-3: one card per question (the question, then its correct
+answer and the site's own explanation) and one per glossary term,
+184 in all, 139 in the Original set because chapter cards follow the
+picked question set while terminology is always there. Category
+chips, Review again only, shuffle, set chips, tap or button to flip,
+Know it or Review again, arrow keys and K/R. Only the face showing is
+in the page, so the answer is never hidden markup; the 38 diagram
+cards show the blank diagram on the front and the labelled one on the
+back. Front terms pass the Healthcare leak guard (the card's own
+term, anything on the back, anything whose definition overlaps the
+answer or explanation, and definition-style fronts are suppressed),
+which leaves 5 fronts with a safe tappable term; backs link fully.
+The first time a card is ever marked Know it pays 2 XP and no coins,
+and the rewarded list survives a markings reset, so cards cannot be
+farmed. `cardMarks` and `cardRewarded` save and ride in backup codes;
+old saves start unmarked with every number intact.
+`node test-flashcards.js` covers counts, no-leak fronts, diagrams,
+marking, persistence, and the bar.

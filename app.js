@@ -756,7 +756,7 @@
   /* ================= character appearance =================
      Free for everyone, never a shop item and never priced in coins:
      traits a person picks for themselves (skin tone, hair, body, build,
-     height, facial hair), with no race or gender button and no trait
+     height, shape definition, facial hair), with no race or gender button and no trait
      locked to any other, except that facial hair is hidden under a
      hijab. The defaults are the athlete exactly as first drawn, so a
      save or backup from before customization existed renders the
@@ -801,19 +801,60 @@
       { id:'masculine', name:'Masculine' }, { id:'neutral', name:'Neutral' },
       { id:'feminine', name:'Feminine' }
     ],
-    build: [
-      { id:'lean', name:'Lean' }, { id:'athletic', name:'Athletic' },
-      { id:'fuller', name:'Fuller' }
-    ],
-    height: [
-      { id:'shorter', name:'Shorter' }, { id:'average', name:'Average' },
-      { id:'taller', name:'Taller' }
+    facialHair: [
+      { id:'none', name:'None' }, { id:'stubble', name:'Light stubble' },
+      { id:'mustache', name:'Mustache' }, { id:'goatee', name:'Goatee' },
+      { id:'short-beard', name:'Short beard' }, { id:'full-beard', name:'Full beard' }
     ]
+  };
+  /* Height, build, and how defined the picked body shape is are sliders,
+     0 to 100 in steps of 1, because three pills could not add a little
+     size (Amadou, Dec 11, 2026). The defaults are not the middle of
+     every slider: the athlete as first drawn is a lean build, so build
+     25 is the original figure, with slimmer below it and a long run of
+     athletic, fuller, and big above it. Height 50 and shape 50 are the
+     original too, so the default still skips the warp and renders byte
+     for byte as first drawn. */
+  var APPEARANCE_SLIDERS = {
+    height: { min: 0, max: 100, step: 1, name: 'Height' },
+    build:  { min: 0, max: 100, step: 1, name: 'Build and size' },
+    shape:  { min: 0, max: 100, step: 1, name: 'Body shape definition' }
+  };
+  /* Saves and backup codes from the pill version, mapped onto the
+     sliders at the closest step to what they drew: shorter shifted the
+     head down 38 portrait pixels (slider 13 gives 38.5), taller up 11
+     (slider 68 gives 10.8), lean is the original build, athletic and
+     fuller sit on their own profile knots, and facial hair on was the
+     light jaw shadow that is now called stubble. */
+  var LEGACY_APPEARANCE = {
+    height: { shorter: 13, average: 50, taller: 68 },
+    build: { lean: 25, athletic: 55, fuller: 80 }
   };
   var DEFAULT_APPEARANCE = {
     skin: 'tone-7', hairStyle: 'short', hairColor: 'black',
-    body: 'masculine', build: 'lean', height: 'average', facialHair: true
+    body: 'masculine', build: 25, height: 50, shape: 50, facialHair: 'stubble'
   };
+  function sliderValue(field, value) {
+    var cfg = APPEARANCE_SLIDERS[field];
+    if (typeof value === 'string' && LEGACY_APPEARANCE[field] &&
+        LEGACY_APPEARANCE[field][value] != null) return LEGACY_APPEARANCE[field][value];
+    var n = typeof value === 'number' ? value
+      : (typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN);
+    if (!isFinite(n)) return null;
+    return Math.max(cfg.min, Math.min(cfg.max, Math.round(n)));
+  }
+  /* The word next to a slider value, so 73 also reads as a size. */
+  function appearanceSliderLabel(field, value) {
+    var v = sliderValue(field, value);
+    if (v == null) v = DEFAULT_APPEARANCE[field];
+    if (field === 'height')
+      return v < 20 ? 'Much shorter' : v < 42 ? 'Shorter' : v <= 58 ? 'Average'
+        : v <= 82 ? 'Taller' : 'Much taller';
+    if (field === 'build')
+      return v < 14 ? 'Slim' : v < 38 ? 'Lean' : v < 66 ? 'Athletic'
+        : v < 90 ? 'Fuller' : 'Big';
+    return v < 25 ? 'Subtle' : v < 70 ? 'Clear' : 'Defined';
+  }
   /* Field by field, so one damaged or unknown value falls back on its
      own and the rest of a person's choices survive. A save with no
      appearance at all gets the original athlete. */
@@ -824,7 +865,12 @@
       var known = APPEARANCE_OPTIONS[field].some(function (o) { return o.id === raw[field]; });
       if (known) out[field] = raw[field];
     });
-    if (typeof raw.facialHair === 'boolean') out.facialHair = raw.facialHair;
+    Object.keys(APPEARANCE_SLIDERS).forEach(function (field) {
+      var v = sliderValue(field, raw[field]);
+      if (v != null) out[field] = v;
+    });
+    /* The pill version stored facial hair as on or off. */
+    if (typeof raw.facialHair === 'boolean') out.facialHair = raw.facialHair ? 'stubble' : 'none';
     return out;
   }
   function appearanceOption(field, id) {
@@ -849,6 +895,8 @@
       ownedItems: freeItemIds(),
       equipped: Object.assign({}, DEFAULT_EQUIPPED),
       appearance: Object.assign({}, DEFAULT_APPEARANCE),   // free traits, see above
+      cardMarks: {},                              // flashcard id -> "known" or "learning"
+      cardRewarded: [],                           // card ids already paid their one 2 XP
       powerUps: sanitizePowerUps(null, false),   // consumable counts, starter set included
       activeEffects: defaultActiveEffects()      // armed boosts, so they survive a reload
     };
@@ -947,6 +995,26 @@
        It rides in backup codes like everything else, because both
        directions pass through here. */
     s.appearance = sanitizeAppearance(raw.appearance);
+    /* Flashcards. No fields means a save or backup from before cards
+       existed: nothing marked, nothing rewarded, every number intact.
+       Unknown card IDs are kept, the same way missed question IDs are,
+       so a save from a bigger data set loses nothing here; stats only
+       ever count cards that exist now. */
+    s.cardMarks = {};
+    if (raw.cardMarks && typeof raw.cardMarks === 'object' && !Array.isArray(raw.cardMarks)) {
+      Object.keys(raw.cardMarks).forEach(function (id) {
+        if (id && id !== '__proto__' && id !== 'constructor' && id !== 'prototype' &&
+            (raw.cardMarks[id] === 'known' || raw.cardMarks[id] === 'learning'))
+          s.cardMarks[id] = raw.cardMarks[id];
+      });
+    }
+    s.cardRewarded = [];
+    if (Array.isArray(raw.cardRewarded)) {
+      raw.cardRewarded.forEach(function (id) {
+        if ((typeof id === 'string' || typeof id === 'number') && String(id) &&
+            s.cardRewarded.indexOf(String(id)) < 0) s.cardRewarded.push(String(id));
+      });
+    }
     Object.keys(raw).forEach(function (k) {
       if (!(k in s) && k !== '__proto__' && k !== 'constructor' && k !== 'prototype' &&
           typeof raw[k] !== 'function' && raw[k] !== undefined) {
@@ -1220,7 +1288,7 @@
      on the plain text and every piece is escaped on the way out, so
      question text can never inject markup and terms containing & or
      parentheses still match. */
-  function linkTerms(text, index, matcher) {
+  function linkTerms(text, index, matcher, suppressedIds) {
     var plain = String(text == null ? '' : text);
     var re = matcher === undefined ? termMatcher(index) : matcher;
     if (!re) return escapeHtml(plain);
@@ -1231,7 +1299,7 @@
       var start = m.index + prefix.length;
       var key = termKey(hit);
       out += escapeHtml(plain.slice(last, start));
-      if (index[key]) {
+      if (index[key] && !(suppressedIds && suppressedIds[index[key].id])) {
         out += '<button type="button" class="term" data-action="term" data-term="' +
           escapeHtml(key) + '" aria-label="What does ' + escapeHtml(index[key].term) +
           ' mean?">' + escapeHtml(hit) + '</button>';
@@ -1243,6 +1311,135 @@
       if (!hit.length) re.lastIndex++;
     }
     return out + escapeHtml(plain.slice(last));
+  }
+
+  function termEntriesIn(text, index, matcher) {
+    var found = {}, plain = String(text == null ? '' : text);
+    if (!matcher) return found;
+    matcher.lastIndex = 0;
+    var m;
+    while ((m = matcher.exec(plain)) !== null) {
+      var g = index[termKey(m[2])];
+      if (g) found[g.id] = g;
+      matcher.lastIndex = m.index + (m[1] || '').length + m[2].length;
+      if (!m[2].length) matcher.lastIndex++;
+    }
+    return found;
+  }
+  var STOP_WORDS = {};
+  ('the and for with that this from into are was were has have had not but or an of to in on at by is it as be ' +
+   'a client trainer training exercise when which than more less over under per can may also one two its their ' +
+   'they you your what').split(' ').forEach(function (w) { STOP_WORDS[w] = 1; });
+  function contentTokens(text) {
+    var out = {};
+    (String(text || '').toLowerCase().match(/[a-z][a-z-]{2,}|\d+(?:\.\d+)?/g) || []).forEach(function (w) {
+      if (!STOP_WORDS[w]) out[w] = 1;
+    });
+    return out;
+  }
+  /* Would this definition give that text away? Any shared number, or
+     two or more shared content words, counts as a leak. The same guard
+     the Healthcare Core Facts site uses on its card fronts. */
+  function definitionLeaks(entry, text) {
+    var def = contentTokens(entry && entry.def), target = contentTokens(text), shared = 0;
+    return Object.keys(target).some(function (w) {
+      if (!def[w]) return false;
+      if (/^\d/.test(w)) return true;
+      return ++shared >= 2;
+    });
+  }
+
+  /* ================= flashcards =================
+     Derived from the data already on the site, nothing invented and no
+     chapter the questions do not cover: one card per question (the
+     question on the front, its correct answer and the site's own
+     explanation on the back) and one per glossary term (the term, then
+     its definition and example). Identifiers are built from the stable
+     question and term identifiers, so adding a chapter later adds cards
+     without touching a marking. Chapter cards follow the picked
+     question set, exactly like every quiz mode; terminology is always
+     there. Reward, following Healthcare Core Facts: the first time a
+     card is ever marked Know it pays 2 XP and no coins, and the
+     rewarded list survives a markings reset, so cards cannot be farmed
+     and the quiz stays the way to earn the shop. */
+  var FLASHCARD_XP = 2;
+  function buildFlashcards(data) {
+    var source = data && typeof data === 'object' ? data : {};
+    var cards = [];
+    (Array.isArray(source.questions) ? source.questions : []).forEach(function (q) {
+      if (!q || !q.id || !q.q || !Array.isArray(q.choices) ||
+          !(q.answer >= 0 && q.answer < q.choices.length)) return;
+      cards.push({ id: 'card-' + q.id, kind: 'question', category: q.chapter || 'course',
+        set: questionSetTag(q), questionId: q.id, termId: null,
+        front: q.q, back: q.choices[q.answer], detail: q.why || '' });
+    });
+    (Array.isArray(source.glossary) ? source.glossary : []).forEach(function (g) {
+      if (!g || !g.id || !g.term || !g.def) return;
+      cards.push({ id: 'term-' + g.id, kind: 'term', category: 'terminology',
+        set: null, questionId: null, termId: g.id, front: g.term, back: g.def,
+        detail: [g.full, g.example].filter(Boolean).join(' \u00b7 ') });
+    });
+    return cards;
+  }
+  function filterFlashcards(cards, marks, opts) {
+    opts = opts || {}; marks = marks || {};
+    return (cards || []).filter(function (c) {
+      if (c.kind === 'question' && normalizeQuestionSet(opts.questionSet) === 'original' &&
+          c.set === 'expanded-addition') return false;
+      if (opts.category && opts.category !== 'all' && c.category !== opts.category) return false;
+      if (opts.onlyLearning && marks[c.id] !== 'learning') return false;
+      return true;
+    });
+  }
+  function cardStats(cards, marks) {
+    marks = marks || {};
+    var out = { total: (cards || []).length, known: 0, learning: 0, unmarked: 0 };
+    (cards || []).forEach(function (c) {
+      if (marks[c.id] === 'known') out.known++;
+      else if (marks[c.id] === 'learning') out.learning++;
+      else out.unmarked++;
+    });
+    return out;
+  }
+  function markCard(save, id, mark, today) {
+    if (!id || (mark !== 'known' && mark !== 'learning')) return { ok: false, xp: 0 };
+    if (!save.cardMarks || typeof save.cardMarks !== 'object' || Array.isArray(save.cardMarks))
+      save.cardMarks = {};
+    if (!Array.isArray(save.cardRewarded)) save.cardRewarded = [];
+    updateDailyStreak(save, today || localDateStr());
+    save.cardMarks[id] = mark;
+    var xp = 0;
+    if (mark === 'known' && save.cardRewarded.indexOf(id) < 0) {
+      save.cardRewarded.push(id);
+      xp = FLASHCARD_XP;
+      save.lifetimeXP = int(save.lifetimeXP) + xp;
+      save.spendableXP = int(save.spendableXP) + xp;
+    }
+    return { ok: true, xp: xp };
+  }
+  /* Card front definitions, without the leak. Suppressed by glossary
+     entry, so an alias cannot sneak the same definition in: the card's
+     own term, any term that also appears on the back, any term whose
+     definition overlaps the answer or its explanation, every term on a
+     definition-style front, and every term on a front short enough to
+     be the term itself. Everything else stays tappable on the front,
+     and the back links fully. */
+  var DEFINITION_FRONT = /\b(what does|what is meant|meaning of|define|definition|term for|word for|called|known as|which term|what term|which word)\b/i;
+  function flashcardFrontGuard(card, index, matcher) {
+    var suppressed = {};
+    var backText = card.back + ' ' + (card.detail || '');
+    var back = termEntriesIn(backText, index, matcher);
+    var front = termEntriesIn(card.front, index, matcher);
+    var bare = card.front.trim().split(/\s+/).length <= 4 || DEFINITION_FRONT.test(card.front);
+    Object.keys(front).forEach(function (id) {
+      if (bare || id === card.termId || back[id] || definitionLeaks(front[id], backText))
+        suppressed[id] = 1;
+    });
+    if (card.termId) suppressed[card.termId] = 1;
+    return suppressed;
+  }
+  function flashcardFrontHTML(card, index, matcher) {
+    return linkTerms(card.front, index, matcher, flashcardFrontGuard(card, index, matcher));
   }
 
   function shuffle(list, rng) {
@@ -1305,16 +1502,21 @@
      (a duffel, a bottle) are never warped.
 
      Width is a scale about the centre line that varies smoothly with
-     height on the figure: shoulders, chest, waist, hem, hips, thighs,
-     knees, calves. That is what lets a feminine body have narrower
-     shoulders and wider hips in the same loose tee, which no single
-     scale could do, and the tee drapes over the hips because the hem
-     landmark widens with them. Height moves landmarks instead of
-     squashing the person: the head and the shoes keep their size and
-     the torso and legs take the change, feet planted on the same
-     shadow. Taller gains less than shorter loses, on purpose: the
-     portrait has little headroom above a pom beanie, and clipping a
-     hat someone bought would be worse than a modest gain.
+     height on the figure: jaw, neck, shoulders, chest, waist, hem,
+     hips, thighs, knees, calves. That is what lets a feminine body
+     have a softer jaw, narrower shoulders, a defined waist, and wider
+     hips in the same loose tee, which no single scale could do, and
+     the tee drapes over the hips because the hem landmark widens with
+     them. The top of the head never changes width, so every hat and
+     hairstyle still sits where it was drawn. Height moves landmarks
+     instead of squashing the person: the head and the shoes keep their
+     size and the torso and legs take the change, feet planted on the
+     same shadow. The slider range is much wider than the old pills
+     (the head moves 52 pixels down to 30 up, against 38 and 11), and
+     a tall athlete grows the portrait upward instead of clipping a
+     hat: the viewBox, background, and frame extend together, so the
+     card simply gets a little taller, which is the honest way to show
+     a taller person at the same scale.
 
      The default body, build, and height skip the warp entirely, which
      is half of why an old save renders byte for byte as before.
@@ -1323,26 +1525,97 @@
      local coordinates and then mirroring it lands in the same place.
      The two small rotate() transforms in the worn art (a shoe, an
      armband) keep their original centres, a pixel or two off at most. */
-  var SHAPE_Y = [0, 100, 118, 150, 195, 230, 255, 300, 380, 460, 540];
+  /* Landmarks: portrait top, crown, jaw, neck and collar, shoulders,
+     chest, waist, hem, hips, thighs, knees, calves, portrait bottom. */
+  var SHAPE_Y = [0, 58, 86, 104, 118, 150, 195, 230, 255, 300, 380, 460, 540];
+  /* Body shape, three profiles a body. Slider 0 is one shared subtle
+     figure every body meets at, 50 is the clear standard shape, and
+     100 is the same shape more defined, never a caricature and never
+     less modest: the clothes are the same loose athletic clothes, cut
+     by the silhouette under them. Masculine at 50 is all ones because
+     the athlete as first drawn already is that body, broad shoulders
+     and a straight waist; its slider run upward adds jaw, neck,
+     shoulders, and chest and takes the waist and hips in, and downward
+     softens toward the shared figure. Feminine at 50 carries the
+     distinction the pills were too timid for (Amadou, Dec 11, 2026):
+     softer jaw, slimmer neck, shoulders well inside the hips, chest
+     wider than the waist under it, and thighs that follow the hips.
+     Neutral sits between, with no chest drape line. */
+  var BODY_SUBTLE = [1, 1, .98, .96, .96, .97, .98, 1, 1.02, 1.01, 1, 1, 1];
   var BODY_WIDTH = {
-    masculine: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    neutral:   [1, 1, .96, .97, .96, .99, 1.02, 1.02, 1.01, 1.01, 1.01],
-    feminine:  [1, 1, .90, .95, .905, .97, 1.06, 1.05, 1.02, 1.01, 1.01]
+    masculine: {
+      standard: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      defined:  [1, 1, 1.07, 1.14, 1.09, 1.07, .97, .97, .97, 1.02, 1, 1.02, 1.01]
+    },
+    neutral: {
+      standard: [1, 1, .96, .92, .93, .95, .94, .99, 1.04, 1.03, 1.01, 1, 1],
+      defined:  [1, 1, .95, .90, .92, .94, .92, .99, 1.06, 1.04, 1.01, 1, 1]
+    },
+    feminine: {
+      standard: [1, 1, .90, .84, .84, .89, .83, .98, 1.13, 1.09, 1.02, .99, .99],
+      defined:  [1, 1, .87, .80, .81, .88, .79, .98, 1.17, 1.12, 1.02, .98, .98]
+    }
   };
-  var BUILD_WIDTH = {
-    lean:     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    athletic: [1, 1, 1.08, 1.06, 1.02, 1.01, 1.02, 1.06, 1.02, 1.03, 1.01],
-    fuller:   [1, 1.02, 1.07, 1.10, 1.14, 1.13, 1.12, 1.10, 1.06, 1.05, 1.03]
-  };
-  /* Downward shift of the head, in portrait pixels. */
-  var HEIGHT_SHIFT = { shorter: 38, average: 0, taller: -11 };
+  /* Build, as profile knots the slider travels through. 25 is the lean
+     athlete as first drawn. Below it the whole figure slims; above it
+     athletic adds shoulders, chest, neck, and thighs first, fuller
+     adds the waist and hips as well, and 100 is plainly big, wider
+     everywhere than the old fuller pill ever went, jaw included and
+     crown never. */
+  var BUILD_KNOTS = [
+    [0,   [1, 1, .98, .92, .94, .93, .91, .92, .94, .94, .96, .96, .98]],
+    [25,  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
+    [55,  [1, 1, 1.01, 1.08, 1.10, 1.08, 1.02, 1.02, 1.03, 1.08, 1.03, 1.05, 1.02]],
+    [80,  [1, 1, 1.03, 1.12, 1.10, 1.13, 1.18, 1.17, 1.15, 1.13, 1.08, 1.08, 1.04]],
+    [100, [1, 1, 1.05, 1.18, 1.15, 1.19, 1.26, 1.24, 1.21, 1.18, 1.12, 1.12, 1.06]]
+  ];
+  function mixProfile(a, b, t) {
+    return a.map(function (v, i) { return v + (b[i] - v) * t; });
+  }
+  function bodyProfile(body, shape) {
+    var p = BODY_WIDTH[body] || BODY_WIDTH.masculine;
+    return shape <= 50 ? mixProfile(BODY_SUBTLE, p.standard, shape / 50)
+                       : mixProfile(p.standard, p.defined, (shape - 50) / 50);
+  }
+  function buildProfile(build) {
+    for (var i = 1; i < BUILD_KNOTS.length; i++) {
+      if (build <= BUILD_KNOTS[i][0]) {
+        var a = BUILD_KNOTS[i - 1], b = BUILD_KNOTS[i];
+        return mixProfile(a[1], b[1], (build - a[0]) / (b[0] - a[0]));
+      }
+    }
+    return BUILD_KNOTS[BUILD_KNOTS.length - 1][1].slice();
+  }
+  /* Downward shift of the head, in portrait pixels: 52 down at slider
+     0, nothing at 50, 30 up at 100. Shorter travels further per step
+     because there is floor to spare below a chin and the portrait has
+     to grow above one. */
+  function heightShiftFor(height) {
+    var v = sliderValue('height', height);
+    if (v == null) v = DEFAULT_APPEARANCE.height;
+    return v <= 50 ? (50 - v) * 1.04 : -(v - 50) * .6;
+  }
+  /* How far the portrait grows upward for a tall athlete. The highest
+     art there is is a pom beanie: local y 4 inside the head group
+     scaled .94 about the chin, which lands at 9.76 + .94 * shift.
+     The stage keeps at least 3 pixels above it, so no hat, headphone
+     band, or hairstyle can clip at any height. */
+  function stageTopFor(shift) {
+    return Math.min(0, Math.floor(9.76 + .94 * (shift || 0) - 3));
+  }
+  function stageViewBox(appearance) {
+    var a = sanitizeAppearance(appearance);
+    var top = stageTopFor(heightShiftFor(a.height));
+    return '0 ' + top + ' 320 ' + (540 - top);
+  }
   function shapeFor(appearance) {
-    if (appearance.body === 'masculine' && appearance.build === 'lean' &&
-        appearance.height === 'average') return null;   // as drawn
-    var body = BODY_WIDTH[appearance.body], build = BUILD_WIDTH[appearance.build];
+    if (appearance.body === 'masculine' && appearance.build === 25 &&
+        appearance.height === 50 && appearance.shape === 50) return null;   // as drawn
+    var body = bodyProfile(appearance.body, appearance.shape);
+    var build = buildProfile(appearance.build);
     return {
       width: SHAPE_Y.map(function (_, i) { return body[i] * build[i]; }),
-      shift: HEIGHT_SHIFT[appearance.height] || 0
+      shift: heightShiftFor(appearance.height)
     };
   }
   function widthAt(shape, y) {
@@ -2649,6 +2922,69 @@
       '<g stroke="'+c.line+'" stroke-width="1.3" opacity=".8" fill="none">'+
          '<path d="M146 38 C152 34 160 33 168 34"/><path d="M142 44 C150 39 162 38 172 40"/></g>';
   }
+  /* Facial hair in the picked hair colour, drawn under the mouth so the
+     lips always stay visible. Stubble is the light jaw shadow the
+     athlete was first drawn with, path for path. A hijab hides every
+     style and keeps the pick for any other hair. */
+  function facialHairSVG(style, hair){
+    if(style==='stubble'){
+      return '<path d="M139 74 C141 88 146 95 152 98 C157 100 163 100 168 98 C174 95 179 88 181 74 C179 86 174 91 168 93 C163 95 157 95 152 93 C146 91 141 86 139 74 Z" fill="'+hair.beard+'" opacity=".26"/>' +
+        '<path d="M150 84 C155 82 165 82 170 84 C165 87 155 87 150 84 Z" fill="'+hair.beard+'" opacity=".15"/>';
+    }
+    if(style==='none') return '';
+    var mustache = '<path d="M146 87.5 C150 83.5 156 82.8 160 85.4 C164 82.8 170 83.5 174 87.5 '+
+      'C171.5 91 165 90.6 160 88.6 C155 90.6 148.5 91 146 87.5 Z" fill="'+hair.beard+'"/>';
+    if(style==='mustache') return mustache;
+    if(style==='goatee'){
+      return '<path d="M150 90 C149 98 152 104 160 105 C168 104 171 98 170 90 '+
+        'C166 93.5 154 93.5 150 90 Z" fill="'+hair.beard+'"/>'+
+        '<g fill="none" stroke="'+hair.hi+'" stroke-width="1.3" opacity=".65" stroke-linecap="round">'+
+        '<path d="M155 96 C155 99 156 101 157 103"/><path d="M165 96 C165 99 164 101 163 103"/></g>'+
+        mustache;
+    }
+    if(style==='short-beard'){
+      /* A close beard following the jaw, cheeks and mouth left clear. */
+      return '<path d="M138 68 C138 82 141 92 148 97.5 C154 101 166 101 172 97.5 '+
+        'C179 92 182 82 182 68 C180 76 178 82 174 86 C170 90 166 91 160 91 '+
+        'C154 91 150 90 146 86 C142 82 140 76 138 68 Z" fill="'+hair.beard+'"/>'+
+        '<g fill="none" stroke="'+hair.hi+'" stroke-width="1.3" opacity=".55" stroke-linecap="round">'+
+        '<path d="M144 84 C146 90 149 94 153 96.5"/><path d="M176 84 C174 90 171 94 167 96.5"/>'+
+        '<path d="M160 93 V99"/></g>'+ mustache;
+    }
+    /* Full beard: sideburns, real length below the chin, strand lines. */
+    return '<path d="M137 64 C136 82 139 98 147 108 C153 115 167 115 173 108 '+
+      'C181 98 184 82 183 64 C181 74 178 81 173.5 85.5 C169 90 165 91 160 91 '+
+      'C155 91 151 90 146.5 85.5 C142 81 139 74 137 64 Z" fill="'+hair.beard+'"/>'+
+      '<g fill="none" stroke="'+hair.hi+'" stroke-width="1.5" opacity=".6" stroke-linecap="round">'+
+      '<path d="M144 86 C144 96 147 104 151 109"/><path d="M152 93 C152 101 154 107 157 111"/>'+
+      '<path d="M168 93 C168 101 166 107 163 111"/><path d="M176 86 C176 96 173 104 169 109"/>'+
+      '<path d="M160 94 V112"/></g>'+
+      '<g fill="none" stroke="'+hair.line+'" stroke-width="1.3" opacity=".8" stroke-linecap="round">'+
+      '<path d="M148 90 C148 99 150 106 154 110.5"/><path d="M172 90 C172 99 170 106 166 110.5"/></g>'+
+      mustache;
+  }
+  /* The one thing a width warp cannot say on a front view is a chest, so
+     a feminine body gets two soft drape shadows where a loose top falls
+     from the chest, and a defined masculine body a fainter, straighter
+     pair. Shadow only, in the garment's own dark tone, scaled by the
+     shape slider and gone entirely at subtle: the clothes stay the
+     same modest clothes on every body. */
+  function chestDrapeSVG(appearance, top){
+    var a = appearance, t = Math.max(0, Math.min(1, a.shape / 50));
+    if(a.body==='feminine' && a.shape > 0){
+      var o = Math.round((.22 + .36 * (a.shape / 100)) * t * 100) / 100;
+      return '<g fill="none" stroke="'+top.dark+'" stroke-width="3.2" opacity="'+o+'" stroke-linecap="round">'+
+        '<path d="M129 158 C135 172 148 176 157 169"/><path d="M191 158 C185 172 172 176 163 169"/></g>'+
+        '<g fill="none" stroke="'+top.dark+'" stroke-width="2" opacity="'+Math.round(o*.6*100)/100+'" stroke-linecap="round">'+
+        '<path d="M132 178 C138 188 148 191 156 187"/><path d="M188 178 C182 188 172 191 164 187"/></g>';
+    }
+    if(a.body==='masculine' && a.shape > 50){
+      var m = Math.round(.34 * (a.shape - 50) / 50 * 100) / 100;
+      return '<g fill="none" stroke="'+top.dark+'" stroke-width="2.8" opacity="'+m+'" stroke-linecap="round">'+
+        '<path d="M128 162 C138 169 150 170 158 166"/><path d="M192 162 C182 169 170 170 162 166"/></g>';
+    }
+    return '';
+  }
   function headSVG(appearance){
     var a = appearance || DEFAULT_APPEARANCE;
     var hair = appearanceOption('hairColor', a.hairColor);
@@ -2664,12 +3000,8 @@
     s += '<path d="M160 34 C146 34 138 44 137 60 C136 76 140 90 149 97 C143 78 143 54 150 38 Z" fill="'+SKIN.light+'" opacity=".8"/>';
     s += '<path d="M184 63 C183 78 179 90 170 96 C176 78 177 56 172 40 C180 45 184 53 184 63 Z" fill="'+SKIN.shade+'" opacity=".85"/>';
     /* cheek and brow planes */
-    /* light facial hair shadow along the jaw, when picked and not
-       under a hijab */
-    if(a.facialHair && a.hairStyle !== 'hijab'){
-      s += '<path d="M139 74 C141 88 146 95 152 98 C157 100 163 100 168 98 C174 95 179 88 181 74 C179 86 174 91 168 93 C163 95 157 95 152 93 C146 91 141 86 139 74 Z" fill="'+hair.beard+'" opacity=".26"/>';
-      s += '<path d="M150 84 C155 82 165 82 170 84 C165 87 155 87 150 84 Z" fill="'+hair.beard+'" opacity=".15"/>';
-    }
+    /* the picked facial hair, hidden under a hijab with the pick kept */
+    if(a.hairStyle !== 'hijab') s += facialHairSVG(a.facialHair, hair);
     s += hairFrontSVG(a.hairStyle, hair);
     /* brows */
     s += '<g fill="none" stroke="'+hair.brow+'" stroke-width="2.7" stroke-linecap="round">'+
@@ -2848,16 +3180,23 @@
     var previousSkin = SKIN;
     SKIN = appearanceOption('skin', appearance.skin);
     var s = '';
+    /* A tall athlete grows the stage upward: background and frame
+       stretch together to the new top, the floor and shadow stay put,
+       and the default stage is untouched, byte for byte. */
+    var stageTop = stageTopFor(heightShiftFor(appearance.height));
+    var stage = function(svg){
+      return stageTop ? '<g transform="translate(0 ' + stageTop + ') scale(1 ' +
+        Math.round((540 - stageTop) / 540 * 1000000) / 1000000 + ')">' + svg + '</g>' : svg;
+    };
     try {
-      s += bgSVG(bg, u);
-      s += effectSVG(effect);
+      s += stage(bgSVG(bg, u) + effectSVG(effect));
       s += worn(bagBackSVG(bag));
       s += worn(legsSVG(bottom));
       s += worn(shoeSVG(shoes,'L') + shoeSVG(shoes,'R'));
       s += accessorySVG(accessory,'floor');   // on the floor: never warped
       s += worn(neckSVG());
       s += worn(armSVG('L') + armSVG('R'));
-      s += worn(torsoSVG(top));
+      s += worn(torsoSVG(top) + chestDrapeSVG(appearance, top));
       if(top.style!=='tee' && top.style!=='polo'){
         s += worn(sleeveSVG(top,'L') + sleeveSVG(top,'R'));
       }
@@ -2870,9 +3209,12 @@
          the head at about 1:7.2 of the whole figure. */
       s += worn('<g transform="translate(160 100) scale(.94) translate(-160 -100)">' +
         headSVG(appearance) + hatSVG(hat) + glassesSVG(glasses) + accessorySVG(accessory,'head') + '</g>');
-      s += frameSVG(frame);
+      s += stage(frameSVG(frame));
     } finally { SKIN = previousSkin; }
-    var vb = opts.viewBox || '0 0 320 540';
+    /* No crop, or the whole portrait asked for by name, means the stage
+       as tall as this athlete needs it. Real crops pass through. */
+    var vb = (!opts.viewBox || opts.viewBox === '0 0 320 540')
+      ? '0 ' + stageTop + ' 320 ' + (540 - stageTop) : opts.viewBox;
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" role="img" aria-label="'+
       escapeHtml(opts.label||'Your athlete')+'" preserveAspectRatio="xMidYMid meet">'+s+'</svg>';
   }
@@ -2913,7 +3255,13 @@
     APPEARANCE_OPTIONS: APPEARANCE_OPTIONS, DEFAULT_APPEARANCE: DEFAULT_APPEARANCE,
     sanitizeAppearance: sanitizeAppearance,
     /* The warp itself, exported so tests can measure fitting directly. */
-    shapeFor: shapeFor, warpSVG: warpSVG, widthAt: widthAt, heightShiftAt: heightShiftAt
+    shapeFor: shapeFor, warpSVG: warpSVG, widthAt: widthAt, heightShiftAt: heightShiftAt,
+    APPEARANCE_SLIDERS: APPEARANCE_SLIDERS, appearanceSliderLabel: appearanceSliderLabel,
+    heightShiftFor: heightShiftFor, stageTopFor: stageTopFor, stageViewBox: stageViewBox,
+    FLASHCARD_XP: FLASHCARD_XP, buildFlashcards: buildFlashcards,
+    filterFlashcards: filterFlashcards, cardStats: cardStats, markCard: markCard,
+    flashcardFrontGuard: flashcardFrontGuard, flashcardFrontHTML: flashcardFrontHTML,
+    definitionLeaks: definitionLeaks, termEntriesIn: termEntriesIn,
   };
   root.NASMQuiz = NASMQuiz;
   if (typeof module !== 'undefined' && module.exports) module.exports = NASMQuiz;
@@ -2926,6 +3274,9 @@
   var TERM_INDEX = buildTermIndex(DATA.glossary);
   var VISUALS = root.QUIZ_VISUALS || { diagrams: {}, questions: {} };
   var MATCHER = termMatcher(TERM_INDEX);
+  var CARDS = buildFlashcards(DATA);
+  var fc = { category: 'all', onlyLearning: false, shuffled: false, order: null,
+    index: 0, flipped: false, confirmingReset: false };
 
   var app = document.getElementById('app');
   var screen = 'home';
@@ -3003,10 +3354,11 @@
         effectiveDailyStreak(save) + '</span>';
     document.getElementById('level-fill').style.width = Math.round(li.fraction * 100) + '%';
     document.documentElement.setAttribute('data-theme', save.equipped.theme);
-    ['home', 'shop', 'profile'].forEach(function (s) {
+    ['home', 'cards', 'shop', 'profile'].forEach(function (s) {
       var tab = document.getElementById('tab-' + s);
       if (!tab) return;
-      var current = s === 'home' ? (screen !== 'shop' && screen !== 'profile') : screen === s;
+      var current = s === 'home'
+        ? (screen !== 'cards' && screen !== 'shop' && screen !== 'profile') : screen === s;
       if (current) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
     });
   }
@@ -3329,7 +3681,7 @@
      only the blank version is rendered, with no text, numbers, arrows,
      identifying icons, or category colours; the labelled version replaces
      it only once an answer is recorded, so Second Chance stays honest. */
-  function questionVisual(questionId, labeled) {
+  function questionVisual(questionId, labeled, blankNote) {
     var a = VISUALS.questions && VISUALS.questions[questionId];
     var d = a && VISUALS.diagrams && VISUALS.diagrams[labeled ? a.post : a.pre];
     if (!d || typeof d.svg !== 'function') return '';
@@ -3338,7 +3690,7 @@
       escapeHtml(labeled ? d.alt : d.blankAlt) + '">' + d.svg(!!labeled) + '</div>' +
       '<figcaption>' + (labeled
         ? '<strong>' + terms(d.title) + '.</strong> ' + terms(d.caption)
-        : 'Diagram, labels hidden. The labelled version appears after you answer.') +
+        : (blankNote || 'Diagram, labels hidden. The labelled version appears after you answer.')) +
       '</figcaption></figure>';
   }
 
@@ -3597,6 +3949,144 @@
   }
 
   /* ---------- progress / profile ---------- */
+  /* ---------- flashcards ----------
+     The Healthcare Core Facts pattern in NASM colours: one card, tap to
+     flip, Know it or Review again, filters and shuffle above it. Only
+     the face showing is ever in the page, so the answer and the
+     labelled diagram are not sitting hidden in the markup before the
+     flip; the flip is a short turn-in animation on the new face.
+     Dotted terms are real buttons with their own action, so tapping a
+     definition never flips the card. */
+  function fcDeck() {
+    var deck = filterFlashcards(CARDS, save.cardMarks,
+      { category: fc.category, onlyLearning: fc.onlyLearning, questionSet: save.questionSet });
+    if (fc.shuffled && fc.order) {
+      var byId = {};
+      deck.forEach(function (c) { byId[c.id] = c; });
+      var ordered = fc.order.map(function (id) { return byId[id]; }).filter(Boolean);
+      deck.forEach(function (c) { if (fc.order.indexOf(c.id) < 0) ordered.push(c); });
+      deck = ordered;
+    }
+    fc.index = Math.max(0, Math.min(fc.index, Math.max(0, deck.length - 1)));
+    return deck;
+  }
+  function fcMove(step) {
+    var deck = fcDeck();
+    if (!deck.length) return;
+    fc.index = (fc.index + step + deck.length) % deck.length;
+    fc.flipped = false;
+    render();
+  }
+  function fcMark(mark) {
+    var deck = fcDeck();
+    if (!deck.length) return;
+    var card = deck[fc.index];
+    var done = markCard(save, card.id, mark);
+    if (!done.ok) return;
+    persist();
+    fc.flipped = false;
+    /* Marking moves on. In the Review again filter a known card leaves
+       the deck, so the same index is already the next card. */
+    var after = fcDeck();
+    if (after.length && !(fc.onlyLearning && mark === 'known'))
+      fc.index = (fc.index + 1) % after.length;
+    render();
+    if (done.xp) toast('Know it. +' + done.xp + ' XP, the one time this card pays.');
+  }
+  function renderCards() {
+    var pool = filterFlashcards(CARDS, save.cardMarks, { questionSet: save.questionSet });
+    var deck = fcDeck();
+    var overall = cardStats(pool, save.cardMarks);
+    function chip(action, value, picked, label) {
+      return '<button type="button" class="shop-chip' + (picked ? ' selected' : '') +
+        '" data-action="' + action + '"' + (value != null ? ' data-value="' + escapeHtml(value) + '"' : '') +
+        ' aria-pressed="' + (picked ? 'true' : 'false') + '">' + escapeHtml(label) + '</button>';
+    }
+    var categories = [{ id: 'all', name: 'All cards' }]
+      .concat(DATA.chapters.filter(function (c) {
+        return CARDS.some(function (x) { return x.category === c.id; });
+      }).map(function (c) {
+        return { id: c.id, name: c.number != null ? 'Chapter ' + c.number : c.title };
+      }))
+      .concat([{ id: 'terminology', name: 'Terminology' }]);
+    var html = '<p class="eyebrow">Flashcards</p><h1 tabindex="-1">The chapters, as cards.</h1>' +
+      '<p class="muted">Tap a card to flip it. Dotted words open their definition without ' +
+      'flipping, and a diagram keeps its labels hidden until the flip. Chapter cards follow ' +
+      'your picked question set; terminology is always here. Keyboard: arrow keys move, ' +
+      'K marks Know it, R marks Review again.</p>' +
+      '<p class="fc-stats"><strong>' + overall.known + ' known</strong> &middot; ' +
+      overall.learning + ' to review again &middot; ' + overall.unmarked + ' unmarked, of ' +
+      overall.total + ' cards in the ' + questionSetLabel(save.questionSet) + ' set</p>' +
+      '<div class="fc-filters"><div class="appearance-row" role="group" aria-label="Card category">' +
+      categories.map(function (c) {
+        return chip('fc-category', c.id, fc.category === c.id, c.name);
+      }).join('') + '</div>' +
+      '<div class="appearance-row">' +
+      chip('fc-learning', null, fc.onlyLearning, 'Review again only') +
+      chip('fc-shuffle', null, fc.shuffled, fc.shuffled ? 'Shuffled, shuffle again' : 'Shuffle') +
+      (fc.shuffled ? chip('fc-unshuffle', null, false, 'Back in order') : '') +
+      '</div>' +
+      '<div class="appearance-row" role="group" aria-label="Question set">' +
+      ['original', 'expanded'].map(function (setName) {
+        return '<button type="button" class="shop-chip' +
+          (save.questionSet === setName ? ' selected' : '') +
+          '" data-action="question-set" data-question-set="' + setName +
+          '" aria-pressed="' + (save.questionSet === setName ? 'true' : 'false') + '">' +
+          questionSetLabel(setName) + ' set</button>';
+      }).join('') + '</div></div>';
+    if (!deck.length) {
+      app.innerHTML = html + '<section class="card section"><h2>No cards here</h2><p style="margin:0">' +
+        (fc.onlyLearning
+          ? 'Nothing is marked Review again in this filter. Either it is all known, or nothing is marked yet.'
+          : 'No cards in this filter yet.') + '</p></section>' + fcResetRow();
+      return;
+    }
+    var card = deck[fc.index];
+    var mark = save.cardMarks[card.id];
+    var where = card.kind === 'term' ? 'Terminology'
+      : (CHAPTERS[card.category] ? chapterLabel(CHAPTERS[card.category]) : card.category);
+    var visual = card.questionId
+      ? questionVisual(card.questionId, fc.flipped,
+          'Diagram, labels hidden. Flip the card for the labelled version.')
+      : '';
+    html += '<p class="fc-position">Card ' + (fc.index + 1) + ' of ' + deck.length +
+      (mark ? ' &middot; <span class="fc-mark fc-mark-' + mark + '">' +
+        (mark === 'known' ? 'Know it' : 'Review again') + '</span>' : '') + '</p>' +
+      '<div class="progress fc-bar" role="progressbar" aria-label="Cards in this deck" aria-valuemin="0" ' +
+      'aria-valuemax="' + deck.length + '" aria-valuenow="' + (fc.index + 1) + '"><div style="width:' +
+      Math.round((fc.index + 1) / deck.length * 100) + '%"></div></div>' +
+      '<div class="flashcard' + (fc.flipped ? ' flipped' : '') + '" id="flashcard">' +
+      (fc.flipped
+        ? '<div class="flashcard-face flashcard-back"><p class="fc-kicker">Answer &middot; ' +
+          escapeHtml(where) + '</p>' +
+          '<p class="fc-back-text"><strong>' + terms(card.back) + '</strong></p>' +
+          (card.detail ? '<p class="fc-detail">' + terms(card.detail) + '</p>' : '') +
+          visual + '<p class="fc-hint">Tap to flip back</p></div>'
+        : '<div class="flashcard-face flashcard-front"><p class="fc-kicker">' + escapeHtml(where) + '</p>' +
+          '<p class="fc-front-text">' + flashcardFrontHTML(card, TERM_INDEX, MATCHER) + '</p>' +
+          visual + '<p class="fc-hint">Tap to flip</p></div>') +
+      '</div>' +
+      '<div class="fc-actions">' +
+      '<button type="button" class="btn secondary" data-action="fc-prev" aria-label="Previous card">&larr; Previous</button>' +
+      '<button type="button" class="btn secondary" data-action="fc-flip" aria-pressed="' +
+      (fc.flipped ? 'true' : 'false') + '">' + (fc.flipped ? 'Show the front' : 'Flip the card') + '</button>' +
+      '<button type="button" class="btn fc-review" data-action="fc-mark" data-mark="learning">Review again</button>' +
+      '<button type="button" class="btn" data-action="fc-mark" data-mark="known">Know it</button>' +
+      '<button type="button" class="btn secondary" data-action="fc-next" aria-label="Next card">Next &rarr;</button></div>' +
+      '<p class="small muted">Marking a card moves to the next one. The first time a card is ' +
+      'ever marked Know it, it pays ' + FLASHCARD_XP + ' XP. Cards never pay coins, so the quiz ' +
+      'stays the way to earn the shop. Markings save on this device and ride in your backup code.</p>';
+    app.innerHTML = html + fcResetRow();
+  }
+  function fcResetRow() {
+    return fc.confirmingReset
+      ? '<div class="reset-box"><p><strong>Clear every card marking?</strong> XP already earned ' +
+        'stays, and a card that paid its 2 XP never pays it again.</p>' +
+        '<div class="btn-row"><button type="button" class="btn danger" data-action="fc-reset-confirm">Yes, clear markings</button>' +
+        '<button type="button" class="btn secondary" data-action="fc-reset-cancel">Keep markings</button></div></div>'
+      : '<div class="btn-row"><button type="button" class="btn secondary small-btn" data-action="fc-reset">Reset flashcard markings</button></div>';
+  }
+
   function renderProfile() {
     var summary = questionSetSummary(DATA, save.questionSet);
     app.innerHTML =
@@ -3630,7 +4120,11 @@
       }).join('') + '</ul>' +
       (activeEffectsText() ? '<p class="small" style="margin:10px 0 0"><strong>Armed now:</strong> ' +
         escapeHtml(activeEffectsText()) + '</p>' : '') + '</section>' +
-      '<section class="section"><h2>Your numbers</h2>' + statsGrid() + '</section>' +
+      '<section class="section"><h2>Your numbers</h2>' + statsGrid() +
+      '<p class="small muted" style="margin:10px 0 0">Flashcards: ' +
+      cardStats(CARDS, save.cardMarks).known + ' known, ' +
+      cardStats(CARDS, save.cardMarks).learning + ' to review again, of ' + CARDS.length +
+      ' cards across both sets. Markings ride in your backup code.</p></section>' +
 
       '<section class="section card"><h2>Recent runs</h2>' +
       (save.history.length
@@ -3713,6 +4207,23 @@
           { swatch: colour(o), label: o.name });
       }).join('');
     }
+    /* A real range input, so a thumb, arrow keys, and a screen reader
+       all work. Dragging redraws the athlete beside it live and only
+       the release re-renders the shop previews, so the drag never
+       loses its grip. The value and its word sit next to the label. */
+    function slider(field, low, high) {
+      var cfg = APPEARANCE_SLIDERS[field];
+      return '<div class="appearance-group"><div class="appearance-slider-head">' +
+        '<label for="appearance-' + field + '">' + cfg.name + '</label>' +
+        '<output id="appearance-value-' + field + '" for="appearance-' + field + '">' +
+        a[field] + ' &middot; ' + appearanceSliderLabel(field, a[field]) + '</output></div>' +
+        '<input type="range" class="appearance-slider" id="appearance-' + field + '" ' +
+        'data-appearance-slider="' + field + '" min="' + cfg.min + '" max="' + cfg.max +
+        '" step="' + cfg.step + '" value="' + a[field] + '" aria-valuetext="' + a[field] +
+        ', ' + appearanceSliderLabel(field, a[field]) + '">' +
+        '<div class="appearance-slider-ends" aria-hidden="true"><span>' + low +
+        '</span><span>' + high + '</span></div></div>';
+    }
     var hijab = a.hairStyle === 'hijab';
     return '<div class="card appearance-card"><h2>Your athlete</h2>' +
       '<p class="small muted">Free, always: no coins, no level, and every combination ' +
@@ -3722,12 +4233,18 @@
       group('Hair', chips('hairStyle')) +
       group('Hair or hijab colour', swatches('hairColor', function (o) { return o.main; })) +
       group('Body', chips('body')) +
-      group('Build', chips('build')) +
-      group('Height', chips('height')) +
+      slider('shape', 'Subtle', 'Defined') +
+      slider('height', 'Shorter', 'Taller') +
+      slider('build', 'Slim', 'Big') +
       group('Facial hair',
-        button('facialHair', 'on', a.facialHair && !hijab, 'On', { disabled: hijab }) +
-        button('facialHair', 'off', !a.facialHair || hijab, 'Off', { disabled: hijab }),
-        hijab ? 'Hidden under a hijab. Your pick comes back with any other hair.' : '') +
+        APPEARANCE_OPTIONS.facialHair.map(function (o) {
+          return button('facialHair', o.id, a.facialHair === o.id, escapeHtml(o.name),
+            { disabled: hijab });
+        }).join(''),
+        hijab ? 'Hidden under a hijab. Your pick comes back with any other hair.'
+              : 'In your picked hair colour.') +
+      '<div class="appearance-group"><button type="button" class="btn secondary small-btn" ' +
+      'data-action="appearance-reset">Back to the original athlete</button></div>' +
       '</div>';
   }
 
@@ -3761,11 +4278,12 @@
     /* A shorter or taller athlete moves inside the portrait, so a crop
        follows the part it is selling instead of framing where the
        average athlete's cap used to be. Whole portraits never move. */
-    var shift = HEIGHT_SHIFT[save.appearance.height] || 0;
+    var shift = heightShiftFor(save.appearance.height);
     if (!shift || view === '0 0 320 540') return view;
     var box = view.split(' ').map(Number);
     box[1] += heightShiftAt(shift, box[1] + box[3] / 2);
-    box[1] = Math.max(0, Math.min(540 - box[3], Math.round(box[1])));
+    /* A tall athlete's stage starts above zero, and a cap crop may too. */
+    box[1] = Math.max(stageTopFor(shift), Math.min(540 - box[3], Math.round(box[1])));
     return box.join(' ');
   }
   function itemPreview(item) {
@@ -3911,7 +4429,7 @@
       'No real money and nothing random. Your level runs on lifetime XP, so exchanging and ' +
       'spending never lowers it.</p>' +
       '<section class="shop-top">' +
-      '<div class="character-card">' + characterSVG(save.equipped, { label: 'Your athlete, as currently dressed', appearance: save.appearance }) + '</div>' +
+      '<div class="character-card" data-athlete-stage>' + characterSVG(save.equipped, { label: 'Your athlete, as currently dressed', appearance: save.appearance }) + '</div>' +
       '<div class="shop-side">' + appearancePicker() +
       '<div class="card exchange-card"><h2>Coins and XP</h2>' +
       '<p>You have <strong>' + save.coins + ' coins</strong> and <strong>' +
@@ -4075,6 +4593,7 @@
   function render() {
     if (screen === 'quiz' && quiz) renderQuiz();
     else if (screen === 'results') renderResults();
+    else if (screen === 'cards') renderCards();
     else if (screen === 'shop') renderShop();
     else if (screen === 'profile') renderProfile();
     else { screen = 'home'; renderHome(); }
@@ -4097,6 +4616,10 @@
          tapping a term never selects that choice. */
       var row = event.target.closest ? event.target.closest('.choice[data-choice]') : null;
       if (row && screen === 'quiz') answerChoice(Number(row.getAttribute('data-choice')));
+      /* The card itself flips; term buttons inside it carry their own
+         data-action and never reach here. */
+      var cardEl = event.target.closest ? event.target.closest('.flashcard') : null;
+      if (cardEl && screen === 'cards') { fc.flipped = !fc.flipped; render(); }
       return;
     }
     var action = el.getAttribute('data-action');
@@ -4108,6 +4631,7 @@
          Focus goes back to the same card after the re-render, so a
          keyboard user is not dropped at the top of the page. */
       save.questionSet = normalizeQuestionSet(el.getAttribute('data-question-set'));
+      fc.index = 0; fc.flipped = false;
       persist();
       closeTerm();
       render();
@@ -4137,19 +4661,54 @@
     if (action === 'choice') { answerChoice(Number(el.getAttribute('data-index'))); return; }
     if (action === 'next') { closeTerm(); nextQuestion(); return; }
 
+    if (action === 'fc-category') {
+      fc.category = el.getAttribute('data-value') || 'all';
+      fc.index = 0; fc.flipped = false; render(); return;
+    }
+    if (action === 'fc-learning') {
+      fc.onlyLearning = !fc.onlyLearning; fc.index = 0; fc.flipped = false; render(); return;
+    }
+    if (action === 'fc-shuffle') {
+      fc.shuffled = true;
+      fc.order = shuffle(fcDeck().map(function (c) { return c.id; }));
+      fc.index = 0; fc.flipped = false; render(); return;
+    }
+    if (action === 'fc-unshuffle') {
+      fc.shuffled = false; fc.order = null; fc.index = 0; fc.flipped = false; render(); return;
+    }
+    if (action === 'fc-flip') { fc.flipped = !fc.flipped; render(); return; }
+    if (action === 'fc-prev') { fcMove(-1); return; }
+    if (action === 'fc-next') { fcMove(1); return; }
+    if (action === 'fc-mark') { fcMark(el.getAttribute('data-mark')); return; }
+    if (action === 'fc-reset') { fc.confirmingReset = true; render(); return; }
+    if (action === 'fc-reset-cancel') { fc.confirmingReset = false; render(); return; }
+    if (action === 'fc-reset-confirm') {
+      /* Markings only: the rewarded list stands, so resetting can
+         never farm the 2 XP a card paid once. */
+      save.cardMarks = {}; fc.confirmingReset = false;
+      fc.index = 0; fc.flipped = false; persist(); render(); return;
+    }
     if (action === 'appearance') {
       /* Free traits: set one field, keep every other choice, and put
          focus back on the same control after the re-render. The
          sanitizer is the only gate, so a stray value changes nothing. */
       var field = el.getAttribute('data-field'), value = el.getAttribute('data-value');
       var candidate = Object.assign({}, save.appearance);
-      candidate[field] = field === 'facialHair' ? value === 'on' : value;
+      candidate[field] = value;
       save.appearance = sanitizeAppearance(candidate);
       persist();
       render();
       var again = app.querySelector('[data-action="appearance"][data-field="' + field +
         '"][data-value="' + value + '"]');
       if (again && !again.disabled) again.focus();
+      return;
+    }
+    if (action === 'appearance-reset') {
+      save.appearance = Object.assign({}, DEFAULT_APPEARANCE);
+      persist();
+      render();
+      var reset = app.querySelector('[data-action="appearance-reset"]');
+      if (reset) reset.focus();
       return;
     }
     if (action === 'exchange') {
@@ -4284,14 +4843,44 @@
     if (action === 'reset-cancel') { confirmingReset = false; render(); return; }
     if (action === 'reset-confirm') {
       save = defaultSave(); quiz = null; lastResult = null;
+      fc.index = 0; fc.flipped = false; fc.confirmingReset = false;
       confirmingReset = false; profileMsg = null; backupInValue = '';
       persist(); render(); toast('Progress reset. Fresh start.');
       return;
     }
   });
 
+  /* Sliders, live: every step of a drag saves the value, updates the
+     word beside it, and redraws only the athlete stage, because a full
+     shop re-render mid-drag would drop the thumb and rebuild every
+     item preview. The change event on release does that full render,
+     so previews catch up, and puts focus back on the same slider. */
+  document.addEventListener('input', function (event) {
+    var el = event.target;
+    var field = el && el.getAttribute && el.getAttribute('data-appearance-slider');
+    if (!field || !APPEARANCE_SLIDERS[field]) return;
+    var candidate = Object.assign({}, save.appearance);
+    candidate[field] = Number(el.value);
+    save.appearance = sanitizeAppearance(candidate);
+    persist();
+    var word = save.appearance[field] + ', ' + appearanceSliderLabel(field, save.appearance[field]);
+    el.setAttribute('aria-valuetext', word);
+    var out = document.getElementById('appearance-value-' + field);
+    if (out) out.textContent = save.appearance[field] + ' \u00b7 ' +
+      appearanceSliderLabel(field, save.appearance[field]);
+    var stageEl = app.querySelector('[data-athlete-stage]');
+    if (stageEl) stageEl.innerHTML = characterSVG(save.equipped, { label: 'Your athlete, as currently dressed', appearance: save.appearance });
+  });
+
   document.addEventListener('change', function (event) {
     var el = event.target;
+    var sliderField = el && el.getAttribute && el.getAttribute('data-appearance-slider');
+    if (sliderField && APPEARANCE_SLIDERS[sliderField]) {
+      render();
+      var back = document.getElementById('appearance-' + sliderField);
+      if (back) back.focus();
+      return;
+    }
     if (!el || !el.getAttribute || !el.getAttribute('data-shop-filter')) return;
     shopView[el.getAttribute('data-shop-filter')] = el.value;
     shopLimit = 36;
@@ -4303,6 +4892,13 @@
   document.getElementById('term-scrim').addEventListener('click', closeTerm);
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') closeTerm();
+    if (screen !== 'cards' || event.metaKey || event.ctrlKey || event.altKey) return;
+    var tag = event.target && event.target.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (event.key === 'ArrowLeft') fcMove(-1);
+    else if (event.key === 'ArrowRight') fcMove(1);
+    else if ((event.key === 'k' || event.key === 'K') && tag !== 'BUTTON') fcMark('known');
+    else if ((event.key === 'r' || event.key === 'R') && tag !== 'BUTTON') fcMark('learning');
   });
 
   render();
