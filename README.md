@@ -144,3 +144,7 @@ without the service worker.
 
 Personal study tool with original practice questions. Not affiliated with
 or endorsed by NASM.
+
+## Visuals (Dec 11, 2026)
+
+`visuals.js` holds 9 original inline-SVG diagrams for Chapters 1-3 (OPT model, noncommunicable disease, BMI, blood pressure, scope of practice, sales/marketing tools, self-determination theory, motivation, barriers/goals/support), attached to 38 of 90 questions by stable ID. Blank, text-free, neutral version before answering; labelled after. No study tab exists on this site, so there is no gallery. Check with `node test-visuals.js`. Future physical chapters should go heavier on diagrams.

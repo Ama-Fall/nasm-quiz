@@ -8,13 +8,14 @@
    on activate. Adding a chapter to data.js does NOT need a version bump,
    because data.js is network-first. All paths are relative so this works
    under a GitHub Pages subpath such as /nasm-quiz/. */
-const VERSION = 'nasm-quiz-v6';
+const VERSION = 'nasm-quiz-v7';
 const PRECACHE = [
   '.',
   'index.html',
   'styles.css',
   'app.js',
   'data.js',
+  'visuals.js',
   'manifest.webmanifest',
   'icon.svg',
   'icon-192.png',

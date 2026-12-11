@@ -2542,6 +2542,7 @@
   var CHAPTERS = {};
   DATA.chapters.forEach(function (c) { CHAPTERS[c.id] = c; });
   var TERM_INDEX = buildTermIndex(DATA.glossary);
+  var VISUALS = root.QUIZ_VISUALS || { diagrams: {}, questions: {} };
   var MATCHER = termMatcher(TERM_INDEX);
 
   var app = document.getElementById('app');
@@ -2941,6 +2942,24 @@
     return html;
   }
 
+
+  /* Original schematic diagrams (visuals.js). Leak rule: before answering
+     only the blank version is rendered, with no text, numbers, arrows,
+     identifying icons, or category colours; the labelled version replaces
+     it only once an answer is recorded, so Second Chance stays honest. */
+  function questionVisual(questionId, labeled) {
+    var a = VISUALS.questions && VISUALS.questions[questionId];
+    var d = a && VISUALS.diagrams && VISUALS.diagrams[labeled ? a.post : a.pre];
+    if (!d || typeof d.svg !== 'function') return '';
+    return '<figure class="quiz-visual' + (labeled ? ' labelled' : ' blank') + '">' +
+      '<div class="quiz-visual-art" role="img" aria-label="' +
+      escapeHtml(labeled ? d.alt : d.blankAlt) + '">' + d.svg(!!labeled) + '</div>' +
+      '<figcaption>' + (labeled
+        ? '<strong>' + terms(d.title) + '.</strong> ' + terms(d.caption)
+        : 'Diagram, labels hidden. The labelled version appears after you answer.') +
+      '</figcaption></figure>';
+  }
+
   function renderQuiz() {
     var item = quiz.items[quiz.index];
     var q = item.question;
@@ -2959,6 +2978,7 @@
       questionSetLabel(quiz.questionSet) + ' set</p>' +
       '<span class="chapter-tag">' + escapeHtml(labelFor(q)) + '</span>' +
       '<h1 class="question-text" tabindex="-1">' + terms(q.q) + '</h1>' +
+      questionVisual(q.id, answered) +
       powerUpBar(answered) +
       (quiz.notice ? '<p class="quiz-notice" role="status">' + escapeHtml(quiz.notice) + '</p>' : '') +
       '<div class="choices">' + item.choices.map(function (choice, i) {

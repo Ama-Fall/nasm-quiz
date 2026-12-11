@@ -279,6 +279,10 @@ button { font: inherit; cursor: pointer; }
   font-size: .82rem; font-weight: 800; margin-bottom: 14px; max-width: 100%;
 }
 .question-text { font-size: 1.32rem; font-weight: 760; line-height: 1.45; letter-spacing: -.012em; margin-bottom: 20px; }
+.quiz-visual { margin: 0 0 18px; }
+.quiz-visual-art svg { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: var(--shadow); }
+.quiz-visual figcaption { color: var(--muted); font-size: .9rem; margin-top: 8px; }
+.quiz-visual figcaption strong { color: var(--ink); }
 .choices { display: grid; gap: 11px; }
 .choice {
   display: flex; align-items: flex-start; gap: 13px; background: var(--card-grad);
