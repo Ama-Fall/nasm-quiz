@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="NASM CPT Quiz">
+  <title>NASM CPT Quiz</title>
+  <!-- Original dumbbell and check mark. No NASM logo or branding. -->
+  <rect width="512" height="512" rx="104" fill="#0c101f"/>
+  <circle cx="256" cy="256" r="205" fill="none" stroke="#3fd8e8" stroke-opacity=".28" stroke-width="10"/>
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#b79cff" stroke-opacity=".22" stroke-width="8"/>
+  <rect x="118" y="238" width="276" height="36" rx="18" fill="#f3f5ff"/>
+  <rect x="82" y="168" width="44" height="176" rx="20" fill="#3fd8e8"/>
+  <rect x="140" y="196" width="38" height="120" rx="17" fill="#f3f5ff"/>
+  <rect x="386" y="168" width="44" height="176" rx="20" fill="#b79cff"/>
+  <rect x="334" y="196" width="38" height="120" rx="17" fill="#f3f5ff"/>
+  <circle cx="382" cy="384" r="74" fill="#ff9a7a"/>
+  <path d="M340 386l30 30 58-66" fill="none" stroke="#0c101f" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

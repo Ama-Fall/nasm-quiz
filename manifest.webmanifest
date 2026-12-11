@@ -1,0 +1,38 @@
+{
+  "background_color": "#0c101f",
+  "description": "A personal NASM CPT study quiz with tappable terminology, XP, levels, and streaks. Works offline.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "icon.svg",
+      "type": "image/svg+xml"
+    },
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": ".",
+  "name": "NASM CPT Quiz",
+  "orientation": "portrait-primary",
+  "scope": ".",
+  "short_name": "NASM Quiz",
+  "start_url": ".",
+  "theme_color": "#090d19"
+}
