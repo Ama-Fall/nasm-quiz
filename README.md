@@ -1,4 +1,4 @@
-# NASM CPT Quiz
+# NASM Study Guide
 
 A personal study quiz website: original practice questions, flashcards, tappable
 terminology, XP, levels, answer and daily streaks, a missed-question

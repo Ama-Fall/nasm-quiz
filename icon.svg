@@ -1,14 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="NASM CPT Quiz">
-  <title>NASM CPT Quiz</title>
-  <!-- Original dumbbell and check mark. No NASM logo or branding. -->
-  <rect width="512" height="512" rx="104" fill="#0c101f"/>
-  <circle cx="256" cy="256" r="205" fill="none" stroke="#3fd8e8" stroke-opacity=".28" stroke-width="10"/>
-  <circle cx="256" cy="256" r="168" fill="none" stroke="#b79cff" stroke-opacity=".22" stroke-width="8"/>
-  <rect x="118" y="238" width="276" height="36" rx="18" fill="#f3f5ff"/>
-  <rect x="82" y="168" width="44" height="176" rx="20" fill="#3fd8e8"/>
-  <rect x="140" y="196" width="38" height="120" rx="17" fill="#f3f5ff"/>
-  <rect x="386" y="168" width="44" height="176" rx="20" fill="#b79cff"/>
-  <rect x="334" y="196" width="38" height="120" rx="17" fill="#f3f5ff"/>
-  <circle cx="382" cy="384" r="74" fill="#ff9a7a"/>
-  <path d="M340 386l30 30 58-66" fill="none" stroke="#0c101f" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="NASM Study Guide">
+  <title>NASM Study Guide</title>
+  <!-- Original dumbbell. No NASM logo or branding.
+       Kept deliberately simple and bold so the dumbbell still reads at
+       16px in a browser tab: midnight indigo, cyan outer plates, a
+       white bar and inner plates, and one small coral grip band. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a2247"/>
+      <stop offset="1" stop-color="#0c101f"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="104" fill="url(#bg)"/>
+  <!-- bar -->
+  <rect x="70" y="234" width="372" height="44" rx="22" fill="#f3f5ff"/>
+  <!-- outer plates -->
+  <rect x="52" y="106" width="58" height="300" rx="29" fill="#3fd8e8"/>
+  <rect x="402" y="106" width="58" height="300" rx="29" fill="#3fd8e8"/>
+  <!-- inner plates -->
+  <rect x="128" y="138" width="52" height="236" rx="26" fill="#f3f5ff"/>
+  <rect x="332" y="138" width="52" height="236" rx="26" fill="#f3f5ff"/>
+  <!-- small coral grip band, the only red on the mark -->
+  <rect x="238" y="226" width="36" height="60" rx="18" fill="#ff7a59"/>
 </svg>

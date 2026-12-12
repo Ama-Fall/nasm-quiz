@@ -1,5 +1,5 @@
 'use strict';
-/* NASM CPT Quiz service worker.
+/* NASM Study Guide service worker.
    Strategy: network-first for pages, scripts, styles, and data.js, so a
    deploy that adds a new chapter shows up on the next online visit, with
    the cache as the offline fallback. Icons are cache-first because they
@@ -8,7 +8,7 @@
    on activate. Adding a chapter to data.js does NOT need a version bump,
    because data.js is network-first. All paths are relative so this works
    under a GitHub Pages subpath such as /nasm-quiz/. */
-const VERSION = 'nasm-quiz-v9';
+const VERSION = 'nasm-quiz-v11';
 const PRECACHE = [
   '.',
   'index.html',

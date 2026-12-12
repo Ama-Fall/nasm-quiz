@@ -1,6 +1,6 @@
 {
   "background_color": "#0c101f",
-  "description": "A personal NASM CPT study quiz with tappable terminology, XP, levels, and streaks. Works offline.",
+  "description": "A personal NASM study guide with tappable terminology, XP, levels, and streaks. Works offline.",
   "display": "standalone",
   "icons": [
     {
@@ -29,10 +29,10 @@
     }
   ],
   "id": ".",
-  "name": "NASM CPT Quiz",
+  "name": "NASM Study Guide",
   "orientation": "portrait-primary",
   "scope": ".",
-  "short_name": "NASM Quiz",
+  "short_name": "NASM Study Guide",
   "start_url": ".",
   "theme_color": "#090d19"
 }

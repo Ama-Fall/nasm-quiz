@@ -126,8 +126,8 @@ const css = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8');
 const bar = html.match(/<nav class="tab-bar" aria-label="Main">([\s\S]*?)<\/nav>/);
 ok(bar, 'bottom bar is a labelled nav');
 eq([...bar[1].matchAll(/data-screen="([^"]+)"/g)].map(m => m[1]),
-   ['home', 'cards', 'shop', 'profile'], 'Quiz, Cards, Shop, Progress');
-['Quiz', 'Cards', 'Shop', 'Progress'].forEach(w =>
+   ['home', 'cards', 'shop', 'profile'], 'Practice, Cards, Shop, Progress');
+['Practice', 'Cards', 'Shop', 'Progress'].forEach(w =>
   ok(bar[1].includes('<span>' + w + '</span>'), w + ' named in words, not icon alone'));
 eq([...bar[1].matchAll(/id="(tab-[^"]+)"/g)].map(m => m[1]),
    ['tab-home', 'tab-cards', 'tab-shop', 'tab-profile'], 'tab ids');
@@ -152,8 +152,8 @@ ok(app.includes('Only\n     the face showing is ever in the page') ||
    app.includes('the face showing is ever in the page'), 'one face in the page');
 ok(css.includes('.flashcard-front') && css.includes('.flashcard-back') &&
    css.includes('prefers-reduced-motion'), 'card styles, reduced motion');
-ok(fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8').includes('nasm-quiz-v9'),
+ok(fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8').includes('nasm-quiz-v11'),
    'service worker cache bumped');
 
 console.log(n + ' checks passed · 184 cards (139 Original) · 38 with diagrams · ' +
-  linkedFronts + ' fronts with safe tappable terms · bottom bar Quiz/Cards/Shop/Progress');
+  linkedFronts + ' fronts with safe tappable terms · bottom bar Practice/Cards/Shop/Progress');

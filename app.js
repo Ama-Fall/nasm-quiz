@@ -1,5 +1,5 @@
 'use strict';
-/* NASM CPT Quiz - personal study tool, plain JavaScript, no dependencies.
+/* NASM Study Guide - personal study tool, plain JavaScript, no dependencies.
 
    Part 1 is pure logic (data normalising, save shape, XP and levels,
    streaks, backup codes, terminology highlighting) so it can be tested
@@ -1144,7 +1144,7 @@
     catch (e) { throw new Error('That backup code is damaged. Check you copied all of it, with nothing cut off.'); }
     if (!raw || typeof raw !== 'object' || raw.marker !== BACKUP_MARKER ||
         !raw.save || typeof raw.save !== 'object' || Array.isArray(raw.save)) {
-      throw new Error('That code is not a NASM CPT Quiz backup, so nothing was changed.');
+      throw new Error('That code is not a NASM Study Guide backup, so nothing was changed.');
     }
     return sanitizeSave(raw.save);
   }
@@ -2318,6 +2318,17 @@
         '<rect x="256" y="396" width="6" height="76"/><rect x="306" y="396" width="6" height="76"/></g>'+
         '<g fill="#232f5e">'+[268,292].map(function(x){return '<rect x="'+(x-11)+'" y="378" width="7" height="18" rx="3"/><rect x="'+(x+4)+'" y="378" width="7" height="18" rx="3"/><rect x="'+(x-5)+'" y="385" width="10" height="4"/>';}).join('')+
         [268,292].map(function(x){return '<rect x="'+(x-13)+'" y="414" width="8" height="24" rx="3"/><rect x="'+(x+5)+'" y="414" width="8" height="24" rx="3"/><rect x="'+(x-6)+'" y="424" width="12" height="4"/>';}).join('')+'</g>';
+      /* Rack detail as it really is: hole spacing up both uprights,
+         J-hooks under the bar, plate rims and hubs, a knurled shaft,
+         hex dumbbell facets, and a foam roller and kettlebell on the
+         rubber floor. Still night silhouette first, detail second. */
+      s += '<g fill="#3a4670">'+[262,278,294,310,326,342,358,374,390,406,422,438].map(function(y){
+          return '<circle cx="21.5" cy="'+y+'" r="1.7"/><circle cx="55.5" cy="'+y+'" r="1.7"/>';}).join('')+'</g>'+
+        '<g fill="#232f5e"><rect x="14" y="282" width="16" height="5" rx="2"/><rect x="48" y="282" width="16" height="5" rx="2"/></g>'+
+        '<rect x="2" y="287" width="76" height="2.2" fill="#5a6a9a"/>'+
+        '<g fill="none" stroke="#46548a" stroke-width="1.6"><path d="M8 268 V310"/><path d="M72 268 V310"/><path d="M19 276 V302"/><path d="M61 276 V302"/></g>'+
+        '<g fill="#2e3a68"><rect x="24" y="282" width="4" height="14" rx="1.5"/><rect x="52" y="282" width="4" height="14" rx="1.5"/></g>'+
+        '<g fill="#3a4670" opacity=".9">'+[268,292].map(function(x){return '<path d="M'+(x-11)+' 378 h7 l-2 4 h-5 Z"/><path d="M'+(x+4)+' 378 h7 l-2 4 h-5 Z"/><path d="M'+(x-13)+' 414 h8 l-2 5 h-6 Z"/><path d="M'+(x+5)+' 414 h8 l-2 5 h-6 Z"/>';}).join('')+'</g>';
     } else if(kind==='track'){
       s += '<ellipse cx="160" cy="150" rx="170" ry="150" fill="#b79cff" opacity=".08"/>'+
         '<g fill="#e8f6ff">'+[[40,60,1.5],[90,36,1.2],[150,70,1.4],[215,44,1.6],[275,80,1.2],[60,130,1.1],[300,150,1.3],[185,110,1]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" opacity=".85"/>';}).join('')+'</g>'+
@@ -2364,6 +2375,21 @@
       '<path d="M0 470 H320" stroke="#3fd8e8" stroke-width="2" opacity=".18"/>'+
       '<ellipse cx="160" cy="512" rx="118" ry="15" fill="#3fd8e8" opacity=".07"/>'+
       '<ellipse cx="160" cy="510" rx="86" ry="11" fill="#000" opacity=".42"/>';
+    if(kind==='gym') s +=
+        /* foam roller: speckled EPP cylinder, hollow end toward us */
+        '<g><ellipse cx="42" cy="506" rx="36" ry="4.5" fill="#000" opacity=".4"/>'+
+        '<path d="M18 482 H62 C70 482 74 488 74 494 C74 500 70 505 62 505 H18 Z" fill="#17586e"/>'+
+        '<path d="M18 482 H62 C68 482 72 485 73 489 H18 Z" fill="#2b8ea3"/>'+
+        '<g fill="#0e3849" opacity=".8">'+[[26,490],[36,496],[46,489],[56,497],[66,491],[31,501],[52,502]].map(function(q){return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.5"/>';}).join('')+'</g>'+
+        '<ellipse cx="18" cy="493.5" rx="6.5" ry="11.5" fill="#2b8ea3"/><ellipse cx="18" cy="493.5" rx="3.6" ry="7.5" fill="#0a2432"/></g>'+
+        /* kettlebell: cast bell, window, and handle */
+        '<g><ellipse cx="284" cy="508" rx="24" ry="4" fill="#000" opacity=".4"/>'+
+        '<path d="M268 478 C268 462 276 455 284 455 C292 455 300 462 300 478" fill="none" stroke="#232a3c" stroke-width="7"/>'+
+        '<path d="M268 476 C269 463 276 457 283 456" fill="none" stroke="#4a5468" stroke-width="2.2"/>'+
+        '<path d="M262 506 C258 490 264 474 276 469 L292 469 C304 474 310 490 306 506 Z" fill="#1c2233"/>'+
+        '<path d="M266 504 C263 491 267 479 276 474 C272 484 271 494 272 504 Z" fill="#454f6a" opacity=".85"/>'+
+        '<rect x="274" y="486" width="20" height="5" rx="2.5" fill="#3fd8e8" opacity=".75"/></g>';
+
     return s;
   }
 
@@ -2450,7 +2476,14 @@
       return '<path d="'+ARM_R+'" fill="'+SKIN.base+'"/>'+
         '<path d="M204 118 C218 120 228 132 233 150 C237 172 239 192 238 205 C233 229 228 249 224 264 L218 263 C224 216 224 156 212 121 Z" fill="'+SKIN.shade+'" opacity=".8"/>'+
         '<path d="M200 146 C207 162 214 184 218 207 C217 221 214 240 211 261 L207 260 C211 216 206 172 196 140 Z" fill="'+SKIN.light+'" opacity=".55"/>'+
-        '<path d="M219 208 C226 210 233 209 238 205" fill="none" stroke="'+SKIN.deep+'" stroke-width="1.6" opacity=".55"/>'+
+        '<path d="M219 208 C226 210 233 209 238 205" fill="none" stroke="'+SKIN.deep+'" stroke-width="1.6" opacity=".55"/>' +
+        /* deltoid cap, triceps in shade, biceps and forearm extensors
+           catching the light, tendons at the wrist */
+        '<path d="M208 122 C220 126 229 138 232 154 C224 142 216 132 208 128 Z" fill="'+SKIN.hi+'" opacity=".35"/>' +
+        '<path d="M232 156 C235 176 236 192 235 204 C230 188 228 172 229 158 Z" fill="'+SKIN.deep+'" opacity=".38"/>' +
+        '<path d="M206 150 C212 168 216 186 217 202 C211 186 207 168 206 150 Z" fill="'+SKIN.hi+'" opacity=".30"/>' +
+        '<path d="M224 214 C228 230 227 246 223 260 C226 244 226 228 224 214 Z" fill="'+SKIN.deep+'" opacity=".30"/>' +
+        '<path d="M215 216 C218 232 217 246 214 258" fill="none" stroke="'+SKIN.deep+'" stroke-width="1.2" opacity=".35"/>' +
         '<path d="'+HAND_R+'" fill="'+SKIN.base+'"/>'+
         '<g stroke="'+SKIN.deep+'" stroke-width="1.2" opacity=".6" fill="none">'+
         '<path d="M214 283 V297"/><path d="M219 284 V299"/><path d="M223 283 V296"/></g>';
@@ -2461,7 +2494,12 @@
     s += '<path d="'+ARM_PATH+'" fill="'+SKIN.base+'"/>'+
       '<path d="M116 118 C102 120 93 132 89 150 C86 172 84 192 85 206 C86 230 89 250 92 267 L98 268 C93 218 94 156 106 121 Z" fill="'+SKIN.light+'" opacity=".75"/>'+
       '<path d="M121 146 C113 164 107 187 103 209 C102 226 103 247 105 269 L101 269 C98 222 103 172 114 138 Z" fill="'+SKIN.shade+'" opacity=".8"/>'+
-      '<path d="M86 205 C92 209 98 210 103 209" fill="none" stroke="'+SKIN.deep+'" stroke-width="1.6" opacity=".55"/>'+
+      '<path d="M86 205 C92 209 98 210 103 209" fill="none" stroke="'+SKIN.deep+'" stroke-width="1.6" opacity=".55"/>' +
+      '<path d="M112 122 C101 126 93 138 90 154 C98 142 105 132 112 128 Z" fill="'+SKIN.hi+'" opacity=".40"/>' +
+      '<path d="M89 156 C86 176 85 192 86 204 C91 188 93 172 92 158 Z" fill="'+SKIN.deep+'" opacity=".30"/>' +
+      '<path d="M114 150 C109 168 105 186 104 202 C110 186 113 168 114 150 Z" fill="'+SKIN.hi+'" opacity=".25"/>' +
+      '<path d="M95 214 C92 232 93 250 96 264 C92 248 92 230 95 214 Z" fill="'+SKIN.hi+'" opacity=".32"/>' +
+      '<path d="M103 218 C101 234 101 250 103 262" fill="none" stroke="'+SKIN.deep+'" stroke-width="1.2" opacity=".35"/>' +
       '<path d="'+HAND_PATH+'" fill="'+SKIN.base+'"/>'+
       '<path d="M92 265 C90 277 90 289 92 298 C93 302 95 304 98 305 C95 292 95 279 97 265 Z" fill="'+SKIN.light+'" opacity=".7"/>'+
       '<g stroke="'+SKIN.deep+'" stroke-width="1.2" opacity=".6" fill="none">'+
@@ -2555,6 +2593,19 @@
       '<path d="M140 232 C152 236 170 236 182 232" opacity=".5"/></g>';
     /* chest shape, kept subtle */
     s += '<path d="M128 158 C142 166 178 166 194 158 C186 172 136 172 128 158 Z" fill="'+c.dark+'" opacity=".28"/>';
+    /* Cloth as cloth, on every top: the chest and stomach turning
+       toward the light, tension folds running from each armpit to
+       the waist with a lit ridge beside each shadow, the hem's own
+       shadow and its stitching. */
+    s += '<path d="M140 118 C150 112 170 112 180 118 C186 160 186 206 180 '+(hem-4)+' L140 '+(hem-4)+' C134 206 134 160 140 118 Z" fill="'+c.light+'" opacity=".20"/>'+
+      '<g fill="'+c.dark+'"><path d="M122 156 C128 186 130 216 128 '+(hem-6)+' L122 '+(hem-6)+' C122 212 121 184 122 156 Z" opacity=".34"/>'+
+      '<path d="M198 156 C192 186 190 216 192 '+(hem-6)+' L198 '+(hem-6)+' C198 212 199 184 198 156 Z" opacity=".42"/>'+
+      '<path d="M136 196 C139 214 139 230 137 '+(hem-8)+' L133 '+(hem-8)+' C134 228 134 212 136 196 Z" opacity=".22"/>'+
+      '<path d="M184 196 C181 214 181 230 183 '+(hem-8)+' L187 '+(hem-8)+' C186 228 186 212 184 196 Z" opacity=".25"/></g>'+
+      '<g fill="none" stroke="'+c.light+'" stroke-width="1.6" opacity=".55" stroke-linecap="round">'+
+      '<path d="M130 162 C135 190 136 218 134 '+(hem-10)+'"/><path d="M190 162 C185 190 184 218 186 '+(hem-10)+'"/></g>'+
+      '<path d="M120 '+(hem-5)+' H200 V'+hem+' H120 Z" fill="'+c.dark+'" opacity=".38"/>'+
+      '<path d="M123 '+(hem-11)+' H197" fill="none" stroke="'+c.dark+'" stroke-width="1.3" stroke-dasharray="3.4 2.6" opacity=".75"/>';
 
     if(style==='tee'||style==='polo'){
       s += '<path d="M87 176 L115 186 L113 193 L88 183 Z" fill="'+c.dark+'"/>'+
@@ -2688,6 +2739,15 @@
       g += '<g fill="none" stroke="'+c.dark+'" stroke-width="2" opacity=".7" stroke-linecap="round">'+
         '<path d="M111 364 C119 370 131 370 139 365"/><path d="M113 300 C122 306 134 306 144 301" opacity=".5"/>'+
         '<path d="M109 424 C117 429 127 429 134 425" opacity=".5"/></g>';
+      /* Quadriceps and calf turning in the light, the hollow behind
+         the knee, creases where the cloth stacks at the ankle, and
+         the outseam's stitching. */
+      g += '<path d="M122 262 C118 300 116 336 117 366 C122 336 126 300 130 268 Z" fill="'+c.light+'" opacity=".34"/>'+
+        '<path d="M118 384 C116 414 116 442 118 466 C122 440 124 412 125 388 Z" fill="'+c.light+'" opacity=".25"/>'+
+        '<path d="M112 372 C120 378 132 378 140 373 C134 384 118 384 112 372 Z" fill="'+c.dark+'" opacity=".38"/>'+
+        '<g fill="none" stroke="'+c.dark+'" stroke-width="1.7" opacity=".6" stroke-linecap="round">'+
+        '<path d="M110 442 C118 447 128 447 135 443"/><path d="M126 300 C130 326 131 346 130 362" opacity=".6"/></g>'+
+        '<path d="M'+(119-wide)+' 248 C115 320 114 400 115 470" fill="none" stroke="'+c.dark+'" stroke-width="1.2" stroke-dasharray="3.4 2.6" opacity=".7"/>';
       /* pocket */
       g += '<path d="M121 256 L140 247" stroke="'+c.dark+'" stroke-width="2.6" fill="none"/>';
       if(style==='track' && !c.pattern){
@@ -2768,8 +2828,16 @@
       s += '<path d="M104 490 C116 484 136 484 148 490 L148 504 H104 Z" fill="'+panel+'"/>'+
            '<path d="M104 490 C116 484 136 484 148 490" fill="none" stroke="'+c.accent+'" stroke-width="2.6"/>';
     }
+    /* engineered mesh, the toe-box seam and a heel counter */
+    var mesh='';
+    for(var my=top+8;my<500;my+=6) for(var mx=110+((my/6)%2)*3;mx<144;mx+=6)
+      mesh+='<circle cx="'+mx+'" cy="'+my+'" r="1"/>';
+    s += '<g fill="'+c.dark+'" opacity=".35">'+mesh+'</g>'+
+      '<path d="M104 492 C116 485 136 485 148 492" fill="none" stroke="'+c.dark+'" stroke-width="1.6" stroke-dasharray="3 2.4" opacity=".8"/>'+
+      '<path d="M136 '+(top+4)+' C142 '+(top+14)+' 143 486 141 502 L134 502 C136 484 136 '+(top+20)+' 133 '+(top+6)+' Z" fill="'+c.dark+'" opacity=".45"/>';
     s += '</g>';
-    s += '<ellipse cx="125" cy="'+(top+1)+'" rx="11" ry="4.5" fill="'+c.dark+'"/>';
+    s += '<ellipse cx="125" cy="'+(top+1)+'" rx="11" ry="4.5" fill="'+c.dark+'"/>'+
+      '<ellipse cx="125" cy="'+(top+1)+'" rx="8" ry="3" fill="#141926"/>';
     if(k==='hightop'){
       s += '<path d="M107 464 C118 460 134 460 143 464 L143 476 C132 472 118 472 107 476 Z" fill="'+panel+'"/>'+
            '<rect x="119" y="462" width="13" height="12" rx="3" fill="#22283f"/>'+
@@ -2782,7 +2850,9 @@
       var ly = k==='hightop' ? 480 : top+6;
       s += '<path d="M117 '+(ly-3)+' L133 '+(ly-3)+' L130 '+(ly+13)+' H120 Z" fill="'+c.dark+'" opacity=".5"/>'+
         '<g stroke="#f3f5ff" stroke-width="2.6" stroke-linecap="round">'+
-        '<path d="M118 '+ly+' H132"/><path d="M119 '+(ly+5)+' H131"/><path d="M120 '+(ly+10)+' H130"/></g>';
+        '<path d="M118 '+ly+' H132"/><path d="M119 '+(ly+5)+' H131"/><path d="M120 '+(ly+10)+' H130"/></g>'+
+        '<g fill="#2a3040">'+[0,5,10].map(function(dy,i){
+          return '<circle cx="'+(117+i)+'" cy="'+(ly+dy)+'" r="1.5"/><circle cx="'+(133-i)+'" cy="'+(ly+dy)+'" r="1.5"/>';}).join('')+'</g>';
     }
     s += '<path d="M109 494 C118 489 134 489 142 494" fill="none" stroke="'+c.accent+'" stroke-width="3.2"/>';
     if(k==='racer'){
@@ -2809,7 +2879,13 @@
   function neckSVG(){
     return '<path d="M149 84 H171 L173 110 C180 114 186 118 190 124 L130 124 C134 118 140 114 147 110 Z" fill="'+SKIN.shade+'"/>'+
       '<path d="M151 84 H162 L161 116 L148 116 C149 105 150 94 151 84 Z" fill="'+SKIN.base+'"/>'+
-      '<path d="M149 90 C155 97 165 97 171 90 L172 101 C165 107 155 107 148 101 Z" fill="'+SKIN.deep+'" opacity=".8"/>';
+      '<path d="M149 90 C155 97 165 97 171 90 L172 101 C165 107 155 107 148 101 Z" fill="'+SKIN.deep+'" opacity=".8"/>' +
+      /* sternocleidomastoids running to the collarbones, trapezius
+         falling away to each shoulder */
+      '<g fill="none" stroke="'+SKIN.deep+'" stroke-width="2" opacity=".38" stroke-linecap="round">' +
+      '<path d="M150 94 C152 104 155 112 158 118"/><path d="M170 94 C168 104 165 112 162 118"/></g>' +
+      '<path d="M147 108 C140 112 134 118 130 124 L146 124 C145 118 146 112 147 108 Z" fill="'+SKIN.deep+'" opacity=".30"/>' +
+      '<path d="M173 108 C180 112 186 118 190 124 L174 124 C175 118 174 112 173 108 Z" fill="'+SKIN.deep+'" opacity=".42"/>';
   }
   /* Hair and hijab, in two layers: what falls behind the face and over
      the shoulders, then what frames the face. The face itself never
@@ -2999,7 +3075,17 @@
     s += '<path d="M160 34 C177 34 185 47 184 63 C183 78 179 90 170 96 C165 99 155 99 150 96 C141 90 137 78 136 63 C135 47 143 34 160 34 Z" fill="'+SKIN.base+'"/>';
     s += '<path d="M160 34 C146 34 138 44 137 60 C136 76 140 90 149 97 C143 78 143 54 150 38 Z" fill="'+SKIN.light+'" opacity=".8"/>';
     s += '<path d="M184 63 C183 78 179 90 170 96 C176 78 177 56 172 40 C180 45 184 53 184 63 Z" fill="'+SKIN.shade+'" opacity=".85"/>';
-    /* cheek and brow planes */
+    /* cheek and brow planes: temples, cheekbones, the turn of the
+       jaw and a chin, all in the picked tone and kept soft enough
+       that this stays the same person */
+    s += '<path d="M138 52 C141 46 147 42 153 41 C147 47 143 54 141 62 C139 59 138 56 138 52 Z" fill="'+SKIN.hi+'" opacity=".38"/>'+
+      '<ellipse cx="146" cy="77" rx="6" ry="4" fill="'+SKIN.hi+'" opacity=".30" transform="rotate(-18 146 77)"/>'+
+      '<ellipse cx="175" cy="77" rx="5" ry="3.6" fill="'+SKIN.hi+'" opacity=".16" transform="rotate(18 175 77)"/>'+
+      '<path d="M140 82 C143 90 148 95 154 97 C148 97 142 92 140 86 Z" fill="'+SKIN.deep+'" opacity=".22"/>'+
+      '<path d="M180 80 C178 89 173 95 166 97 C173 98 179 92 181 85 Z" fill="'+SKIN.deep+'" opacity=".34"/>'+
+      '<ellipse cx="160" cy="96.4" rx="5.4" ry="2" fill="'+SKIN.hi+'" opacity=".25"/>'+
+      '<g fill="none" stroke="'+SKIN.deep+'" stroke-width="1.2" opacity=".30" stroke-linecap="round">'+
+      '<path d="M143 65 C147 63 152 63 156 65"/><path d="M164 65 C168 63 173 63 177 65"/></g>';
     /* the picked facial hair, hidden under a hijab with the pick kept */
     if(a.hairStyle !== 'hijab') s += facialHairSVG(a.facialHair, hair);
     s += hairFrontSVG(a.hairStyle, hair);
@@ -3409,7 +3495,7 @@
   /* ---------- home ---------- */
   function renderHome() {
     if (!DATA.questions.length) {
-      app.innerHTML = '<h1 tabindex="-1">NASM CPT Quiz</h1>' +
+      app.innerHTML = '<h1 tabindex="-1">NASM Study Guide</h1>' +
         '<section class="card section"><h2>No questions loaded yet</h2>' +
         '<p style="margin:0">The question data did not load, so there is nothing to quiz on right now. ' +
         'Your saved progress on this device is untouched. Check that data.js sits next to this page, then reload.</p></section>';
@@ -3429,11 +3515,11 @@
       : '';
     app.innerHTML =
       '<section class="hero"><div class="hero-text"><p class="eyebrow">Train the brain</p>' +
-      '<h1 tabindex="-1">NASM CPT Quiz</h1>' +
+      '<h1 tabindex="-1">NASM Study Guide</h1>' +
       '<p class="subtitle">' + escapeHtml(chapterSummary(DATA.chapters)) + '</p></div>' +
       '<div class="hero-character">' +
       characterSVG(save.equipped, { label: 'Your athlete', appearance: save.appearance }) + '</div>' +
-      '<p class="hero-copy">Practice questions written for this quiz, in two sets. You are using the ' +
+      '<p class="hero-copy">Practice questions written for this study guide, in two sets. You are using the ' +
       '<strong>' + summary.label + ' set</strong> right now: ' + escapeHtml(summary.countsText) + '. ' +
       'Tap any highlighted term for a plain English definition, earn XP, and keep the streak alive. ' +
       'New chapters get added here as you finish them, and your progress carries over. ' +
@@ -4146,7 +4232,7 @@
       '<textarea class="code-box" id="backup-out" readonly rows="4">' + escapeHtml(encodeBackup(save)) + '</textarea>' +
       '<div class="btn-row"><button type="button" class="btn secondary" data-action="copy-backup">Copy backup code</button></div>' +
       '<label class="field-label" for="backup-in">Restore from a code</label>' +
-      '<textarea class="code-box" id="backup-in" rows="4" placeholder="Paste a NASM CPT Quiz backup code">' +
+      '<textarea class="code-box" id="backup-in" rows="4" placeholder="Paste a NASM Study Guide backup code">' +
       escapeHtml(backupInValue) + '</textarea>' +
       '<div class="btn-row"><button type="button" class="btn" data-action="import-backup">Restore progress</button></div>' +
       (profileMsg ? '<p class="form-msg ' + profileMsg.kind + '" role="status">' + escapeHtml(profileMsg.text) + '</p>' : '') +

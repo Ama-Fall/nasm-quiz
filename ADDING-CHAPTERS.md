@@ -1,4 +1,4 @@
-# Adding a chapter to the NASM CPT Quiz
+# Adding a chapter to the NASM Study Guide
 
 This site is built to grow one chapter at a time, every time a new chapter
 is finished or an update is asked for. Adding a chapter means appending to

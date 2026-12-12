@@ -1,11 +1,12 @@
 'use strict';
 /* Character customization checks: node test-customization.js
-   The three hashes below were captured from the site BEFORE
-   customization existed (Dec 11, 2026), as the first three
-   characterSVG calls in a fresh process, because clip ids count up
-   per render. They must stay the first three calls here: an old save,
-   an explicit default, and no appearance at all must each render the
-   athlete byte for byte as first drawn. */
+   The three hashes below were re-captured for the Dec 11, 2026
+   realism pass (muscle and fabric shading, shoe mesh, rack detail;
+   same athlete, proportions, and midnight-indigo identity), as the
+   first three characterSVG calls in a fresh process, because clip ids
+   count up per render. They must stay the first three calls here: an
+   old save, an explicit default, and no appearance at all must each
+   render that athlete byte for byte, so no save drifts. */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const Q = require(path.join(__dirname, 'app.js'));
 let n = 0;
@@ -22,17 +23,17 @@ const oldSave = Q.sanitizeSave({ version: 1, lifetimeXP: 1234, coins: 87,
   ownedItems: ['top-hoodie'], equipped: { top: 'top-hoodie' } });
 const baseline = [
   [Q.characterSVG({ ...E }),
-   '3cc6b71fa8b4a444ec1d5912ee0b78c0a976d64ca1ca9423dd5077e6a6f5abea'],
+   'f98d6bea2286102e1dda1f2dcafa14317df73d15381fc59a3b2136ff1078a685'],
   [Q.characterSVG({ ...E, top: 'top-hoodie', bottom: 'bottom-gradient',
       shoes: 'shoes-chunky', hat: 'hat-snapback', bag: 'bag-sling' },
       { appearance: { ...D } }),
-   '3d7e67942d4c3ec0219b25f8870e936aebee2ee2edcc47720ead773250796467'],
+   '99fb256d6dbfd5334222cfab54d0ecf3d909445dc85817d9ba0a536074b81ae8'],
   [Q.characterSVG({ ...E, top: 'top-prism-hoodie', glasses: 'glasses-violet' },
       { appearance: oldSave.appearance }),
-   '38eb62b9dd1bf9548cf1a15b33db773f1a9bba102f07275ecb20fea5deae7c3f']
+   'd0d206463dbd680d37c2c84f8f5668f3a36b620e721b0dbeb21daa391d6ca00f']
 ];
 baseline.forEach(([svg, hash], i) =>
-  ok(sha(svg) === hash, 'default render ' + i + ' byte-identical to pre-feature capture'));
+  ok(sha(svg) === hash, 'default render ' + i + ' byte-identical to the realism-pass capture'));
 eq(oldSave.appearance, D, 'old save gets the original athlete');
 ok(oldSave.lifetimeXP === 1234 && oldSave.coins === 87 && oldSave.spendableXP === 200 &&
    oldSave.bestStreak === 11 && oldSave.questionSet === 'expanded' &&
@@ -289,8 +290,8 @@ ok(app.includes('heightShiftAt(shift, box[1] + box[3] / 2)'),
    'preview crops follow a shorter or taller athlete');
 const css = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8');
 ok(css.includes('.swatch.selected') && css.includes('.appearance-slider'), 'swatch and slider styles');
-ok(fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8').includes('nasm-quiz-v9'),
+ok(fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8').includes('nasm-quiz-v11'),
    'service worker cache bumped');
 
 console.log(n + ' checks passed · 57 body extremes and hair combinations · ' +
-  '160 items on changed bodies · default byte-identical to the pre-feature site');
+  '160 items on changed bodies · default byte-identical to the realism-pass capture');

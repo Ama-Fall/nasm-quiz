@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NASM CPT Quiz</title>
-<meta name="description" content="A personal NASM CPT study quiz with flashcards, tappable terminology, XP, levels, streaks, and a shop for your athlete. Works offline.">
+<title>NASM Study Guide</title>
+<meta name="description" content="A personal NASM study guide with flashcards, tappable terminology, XP, levels, streaks, and a shop for your athlete. Works offline.">
 <meta name="theme-color" content="#090d19">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="icon-192.png?v=2" sizes="192x192" type="image/png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="NASM Quiz">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="NASM Study Guide">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -23,20 +23,19 @@
 <header class="site-header">
   <div class="header-inner">
     <div class="brand">
-      <svg class="brand-mark" viewBox="0 0 48 48" width="38" height="38" aria-hidden="true">
-        <defs><linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#123a4d"/><stop offset=".55" stop-color="#1d2752"/><stop offset="1" stop-color="#33215e"/>
+      <svg class="brand-mark" viewBox="0 0 512 512" width="38" height="38" aria-hidden="true">
+        <defs><linearGradient id="brand-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1a2247"/><stop offset="1" stop-color="#0c101f"/>
         </linearGradient></defs>
-        <rect width="48" height="48" rx="13" fill="url(#brand-grad)"/>
-        <g fill="#f3f5ff">
-          <rect x="11" y="22" width="26" height="4" rx="2"/>
-          <rect x="7" y="15" width="5" height="18" rx="2.5"/><rect x="14" y="18" width="4" height="12" rx="2"/>
-          <rect x="36" y="15" width="5" height="18" rx="2.5"/><rect x="30" y="18" width="4" height="12" rx="2"/>
-        </g>
-        <path d="M7 40h9l3-6 4 9 3-3h15" fill="none" stroke="#3fd8e8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="39" cy="9" r="4" fill="#ff9a7a"/>
+        <rect width="512" height="512" rx="104" fill="url(#brand-grad)"/>
+        <rect x="70" y="234" width="372" height="44" rx="22" fill="#f3f5ff"/>
+        <rect x="52" y="106" width="58" height="300" rx="29" fill="#3fd8e8"/>
+        <rect x="402" y="106" width="58" height="300" rx="29" fill="#3fd8e8"/>
+        <rect x="128" y="138" width="52" height="236" rx="26" fill="#f3f5ff"/>
+        <rect x="332" y="138" width="52" height="236" rx="26" fill="#f3f5ff"/>
+        <rect x="238" y="226" width="36" height="60" rx="18" fill="#ff7a59"/>
       </svg>
-      <span class="brand-name">NASM CPT <strong>Quiz</strong></span>
+      <span class="brand-name">NASM <strong>Study Guide</strong></span>
     </div>
     <div class="stats" id="stats" aria-label="Your progress"></div>
   </div>
@@ -46,7 +45,7 @@
 <nav class="tab-bar" aria-label="Main">
   <button type="button" data-action="nav" data-screen="home" id="tab-home">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-    <span>Quiz</span>
+    <span>Practice</span>
   </button>
   <button type="button" data-action="nav" data-screen="cards" id="tab-cards">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="15" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 6V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-1M7 11h7M7 15h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -63,7 +62,7 @@
 </nav>
 
 <main id="app" class="app" tabindex="-1">
-  <p class="loading">Loading the quiz…</p>
+  <p class="loading">Loading the study guide…</p>
 </main>
 
 <footer class="site-footer">
